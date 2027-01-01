@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Pro v2)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v3)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -40,7 +40,7 @@
         <div class="flex items-center space-x-3">
             <div class="flex items-center space-x-2">
                 <i class="fa-brands fa-android text-[#3ddc84] text-xl"></i>
-                <span class="font-semibold text-white text-sm">Android Studio <span class="text-xs text-gray-400 font-normal">Mini Builder Pro</span></span>
+                <span class="font-semibold text-white text-sm">Android Studio <span class="text-xs text-gray-400 font-normal">Mini Builder Pro v3</span></span>
             </div>
             <div class="h-5 w-[1px] bg-[#393b40]"></div>
             <div class="flex items-center space-x-2 text-xs bg-[#1e1f22] px-2.5 py-1 rounded border border-[#393b40]">
@@ -80,7 +80,7 @@
     <div class="flex-1 flex overflow-hidden">
 
         <!-- PANEL IZQUIERDO -->
-        <aside class="w-64 bg-[#2b2d30] border-r border-[#393b40] flex flex-col shrink-0">
+        <aside class="w-72 bg-[#2b2d30] border-r border-[#393b40] flex flex-col shrink-0">
             <div class="flex border-b border-[#393b40] text-xs font-medium">
                 <button onclick="switchLeftTab('palette')" id="tab-palette" class="flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30">Paleta UI</button>
                 <button onclick="switchLeftTab('project')" id="tab-project" class="flex-1 py-2 text-gray-400 hover:text-white">Proyecto</button>
@@ -112,7 +112,7 @@
                         </button>
                         <button onclick="addComponent('WebView')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-globe text-indigo-400 w-4 text-center"></i>
-                            <div><div class="text-xs text-white font-medium">WebView</div><div class="text-[10px] text-gray-400">HTML local o URL</div></div>
+                            <div><div class="text-xs text-white font-medium">WebView</div><div class="text-[10px] text-gray-400">HTML local, pegado o URL</div></div>
                         </button>
                     </div>
                 </div>
@@ -145,40 +145,63 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA PROYECTO: ARCHIVOS + ASSETS/HTML + LIBRERÍAS + SHA-1 -->
-            <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-2">
-                <div class="flex items-center space-x-1.5 text-gray-300 font-medium">
-                    <i class="fa-solid fa-folder-open text-blue-400"></i><span>app/src/main</span>
-                </div>
-                <div class="pl-4 space-y-1.5">
-                    <div onclick="switchCenterMode('manifest')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-amber-300">
-                        <i class="fa-solid fa-file-shield"></i><span>AndroidManifest.xml</span>
+            <!-- PESTAÑA PROYECTO -->
+            <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-3">
+                <div>
+                    <div class="flex items-center space-x-1.5 text-gray-300 font-medium mb-1">
+                        <i class="fa-solid fa-folder-open text-blue-400"></i><span>app/src/main</span>
                     </div>
-                    <div onclick="switchCenterMode('kotlin')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-cyan-400">
-                        <i class="fa-solid fa-file-code"></i><span>MainActivity.kt</span>
+                    <div class="pl-4 space-y-1">
+                        <div onclick="switchCenterMode('manifest')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-amber-300">
+                            <i class="fa-solid fa-file-shield"></i><span>AndroidManifest.xml</span>
+                        </div>
+                        <div onclick="switchCenterMode('kotlin')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-cyan-400">
+                            <i class="fa-solid fa-file-code"></i><span>MainActivity.kt</span>
+                        </div>
+                        <div onclick="switchCenterMode('xml')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-green-300">
+                            <i class="fa-solid fa-mobile"></i><span>res/layout/activity_main.xml</span>
+                        </div>
                     </div>
-                    <div onclick="switchCenterMode('xml')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-green-300">
-                        <i class="fa-solid fa-mobile"></i><span>res/layout/activity_main.xml</span>
-                    </div>
-                </div>
-
-                <div class="border-t border-[#393b40] pt-3 space-y-1.5">
-                    <div class="text-[11px] font-bold text-gray-400 uppercase mb-1">Descargas Rápidas</div>
-                    <button onclick="downloadSingleFile('activity_main.xml', document.getElementById('xml-editor').value, 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-green-300">
-                        <i class="fa-solid fa-download mr-1.5"></i>activity_main.xml
-                    </button>
-                    <button onclick="downloadSingleFile('MainActivity.kt', document.getElementById('kotlin-editor').value, 'text/plain')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-cyan-300">
-                        <i class="fa-solid fa-download mr-1.5"></i>MainActivity.kt
-                    </button>
-                    <button onclick="downloadSingleFile('AndroidManifest.xml', generateManifest(), 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-amber-300">
-                        <i class="fa-solid fa-download mr-1.5"></i>AndroidManifest.xml
-                    </button>
                 </div>
 
-                <!-- ASSETS & HTML -->
+                <!-- ICONO DE LA APP + PACK DE ICONOS -->
                 <div class="border-t border-[#393b40] pt-3 space-y-2">
-                    <div class="text-[11px] font-bold text-gray-400 uppercase">Assets &amp; HTML</div>
-                    <input type="file" id="asset-file-input" multiple accept=".html,.htm,.css,.js,.json,.m3u,.m3u8,.png,.jpg,.jpeg,.webp,.mp3,.mp4,.txt,.xml"
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Ícono de la App (ICON)</div>
+                    <div class="flex items-center gap-2.5 bg-[#1e1f22] p-2 rounded border border-[#393b40]">
+                        <div id="app-icon-preview" class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-2xl shrink-0 overflow-hidden shadow" style="background:#4f46e5;">
+                            <i id="app-icon-fa" class="fa-brands fa-android"></i>
+                            <img id="app-icon-img" src="" alt="ICON" class="hidden w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-1">
+                            <input type="file" id="icon-file-input" accept="image/*" onchange="handleIconUpload(event)"
+                                class="w-full text-[10px] text-gray-300">
+                            <div class="flex gap-1">
+                                <input type="color" id="icon-bg-color" value="#4f46e5" onchange="updateIconPack()" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
+                                <button type="button" onclick="clearCustomIcon()" class="text-[10px] px-1.5 py-0.5 rounded bg-[#393b40] text-gray-200 hover:bg-[#4e5157]">Usar Pack</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[10px] text-gray-400">Pack de Íconos (mipmaps):</div>
+                    <div id="icon-pack-grid" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <!-- PEGAR HTML DIRECTO -->
+                <div class="border-t border-[#393b40] pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Pegar HTML directo</div>
+                    <div class="flex gap-1">
+                        <input type="text" id="paste-html-name" value="index.html" placeholder="index.html"
+                            class="flex-1 bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-[10px] text-white outline-none">
+                        <button type="button" onclick="savePastedHtml()" class="px-2.5 py-1 rounded bg-[#57965c] hover:bg-[#49824e] text-white text-[10px] font-medium">Guardar</button>
+                    </div>
+                    <textarea id="paste-html-code" rows="4" placeholder="Pega aquí tu HTML (ej: <!DOCTYPE html><html>...</html>)"
+                        class="w-full bg-[#1e1f22] border border-[#393b40] rounded p-1.5 text-[10px] font-mono-code text-green-300 outline-none focus:border-[#3574f0]"></textarea>
+                </div>
+
+                <!-- ASSETS & IMÁGENES -->
+                <div class="border-t border-[#393b40] pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Assets &amp; Imágenes</div>
+                    <input type="file" id="asset-file-input" multiple accept=".html,.htm,.css,.js,.json,.m3u,.m3u8,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp3,.mp4,.txt,.xml"
                         onchange="handleAssetUpload(event)" class="w-full text-[10px] text-gray-300 bg-[#1e1f22] border border-[#393b40] rounded p-1">
                     <div id="assets-list" class="space-y-1 text-[10px] text-gray-300"></div>
                 </div>
@@ -208,6 +231,20 @@
                     </div>
                     <div id="sha1-output" class="font-mono-code text-[10px] break-all bg-[#1e1f22] border border-[#393b40] rounded p-1.5 text-amber-300">Sin SHA-1 generado</div>
                 </div>
+
+                <!-- DESCARGAS RÁPIDAS -->
+                <div class="border-t border-[#393b40] pt-3 space-y-1.5">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase mb-1">Descargas Rápidas</div>
+                    <button onclick="downloadSingleFile('activity_main.xml', document.getElementById('xml-editor').value, 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-green-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>activity_main.xml
+                    </button>
+                    <button onclick="downloadSingleFile('MainActivity.kt', document.getElementById('kotlin-editor').value, 'text/plain')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-cyan-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>MainActivity.kt
+                    </button>
+                    <button onclick="downloadSingleFile('AndroidManifest.xml', generateManifest(), 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-amber-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>AndroidManifest.xml
+                    </button>
+                </div>
             </div>
         </aside>
 
@@ -236,8 +273,9 @@
                                 <i class="fa-solid fa-wifi"></i><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i>
                             </div>
                         </div>
-                        <div id="app-topbar" class="h-12 bg-indigo-600 text-white flex items-center px-4 shadow-md shrink-0">
-                            <span id="app-title-display" class="font-medium text-base">MiPrimeraApp</span>
+                        <div id="app-topbar" class="h-12 bg-indigo-600 text-white flex items-center px-4 shadow-md shrink-0 gap-2">
+                            <span id="topbar-icon-badge" class="w-6 h-6 rounded-md bg-white/20 flex items-center justify-center text-xs overflow-hidden"></span>
+                            <span id="app-title-display" class="font-medium text-base truncate">MiPrimeraApp</span>
                         </div>
                         <div id="screen-canvas" class="flex-1 p-4 flex flex-col gap-3 overflow-y-auto"></div>
                         <div class="h-6 bg-white border-t border-gray-200 flex items-center justify-center shrink-0">
@@ -265,8 +303,7 @@
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Android Studio Builder Pro v2 listo (Assets + HTML + Librerías + SHA-1).</div>
-                    <div class="text-gray-400">[SYSTEM] Exporta el proyecto completo en .ZIP listo para Android Studio.</div>
+                    <div class="text-green-400">[INFO] Android Studio Builder Pro v3 listo (HTML pegado + Assets/Imágenes + Pack Icon + SHA-1).</div>
                 </div>
             </div>
         </main>
@@ -324,7 +361,7 @@
                         <input type="text" id="prop-video-url" oninput="updateSelectedProp('videoUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
                     </div>
                     <div id="web-url-group" class="hidden">
-                        <label class="block text-gray-400 mb-1">URL o Asset HTML (ej: file:///android_asset/index.html)</label>
+                        <label class="block text-gray-400 mb-1">URL o Asset HTML</label>
                         <input type="text" id="prop-web-url" oninput="updateSelectedProp('webUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
                     </div>
                     <div id="slider-val-group" class="hidden">
@@ -345,14 +382,30 @@
     </div>
 
     <script>
+        const ICON_PACK = [
+            { id: 'android', label: 'Android', fa: 'fa-brands fa-android', bg: '#3ddc84' },
+            { id: 'radio', label: 'Radio', fa: 'fa-solid fa-radio', bg: '#e11d48' },
+            { id: 'tv', label: 'TV', fa: 'fa-solid fa-tv', bg: '#2563eb' },
+            { id: 'music', label: 'Música', fa: 'fa-solid fa-music', bg: '#9333ea' },
+            { id: 'chat', label: 'Chat', fa: 'fa-solid fa-comments', bg: '#16a34a' },
+            { id: 'rocket', label: 'App', fa: 'fa-solid fa-rocket', bg: '#ea580c' },
+            { id: 'bolt', label: 'Turbo', fa: 'fa-solid fa-bolt', bg: '#eab308' },
+            { id: 'shield', label: 'Seguridad', fa: 'fa-solid fa-shield-halved', bg: '#0891b2' },
+            { id: 'play', label: 'Player', fa: 'fa-solid fa-circle-play', bg: '#dc2626' },
+            { id: 'star', label: 'VIP', fa: 'fa-solid fa-star', bg: '#4f46e5' }
+        ];
+
         let appState = {
             appName: 'MiPrimeraApp',
             packageName: 'com.dnplus.miprimeraapp',
             primaryColor: '#4f46e5',
             isRunning: false,
             selectedId: null,
-            assets: [],     // [{ name, isText, text, dataUrl }]
-            libraries: [],  // ['androidx.media3:media3-exoplayer:1.11.2']
+            iconPackId: 'android',
+            iconBg: '#4f46e5',
+            customIconDataUrl: '',
+            assets: [],
+            libraries: [],
             sha1: '',
             elements: [
                 { id: 'tvBienvenida', type: 'TextView', text: '¡Hola desde Android!', color: '#1f2937', action: '' },
@@ -381,6 +434,8 @@
         }
 
         window.onload = () => {
+            renderIconPack();
+            renderIconPreview();
             renderAll();
             renderAssetsAndLibs();
         };
@@ -433,6 +488,92 @@
             if (mode === 'manifest') document.getElementById('manifest-editor').value = generateManifest();
         }
 
+        // ICON PACK & CUSTOM ICON
+        function renderIconPack() {
+            const grid = document.getElementById('icon-pack-grid');
+            if (!grid) return;
+            grid.innerHTML = ICON_PACK.map(item => {
+                const active = !appState.customIconDataUrl && appState.iconPackId === item.id;
+                return `<button type="button" title="${item.label}" onclick="selectIconPack('${item.id}','${item.bg}')"
+                    class="h-9 rounded-lg flex items-center justify-center text-white text-sm border ${active ? 'border-white ring-2 ring-[#3574f0]' : 'border-[#393b40]'}"
+                    style="background:${item.bg}"><i class="${item.fa}"></i></button>`;
+            }).join('');
+        }
+        function selectIconPack(id, bg) {
+            appState.customIconDataUrl = '';
+            appState.iconPackId = id;
+            appState.iconBg = bg;
+            document.getElementById('icon-bg-color').value = bg;
+            renderIconPack();
+            renderIconPreview();
+            logMessage(`Ícono del pack seleccionado: ${id}`, 'info');
+        }
+        function updateIconPack() {
+            appState.iconBg = document.getElementById('icon-bg-color').value;
+            renderIconPreview();
+        }
+        function clearCustomIcon() {
+            appState.customIconDataUrl = '';
+            document.getElementById('icon-file-input').value = '';
+            renderIconPack();
+            renderIconPreview();
+        }
+        async function handleIconUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            appState.customIconDataUrl = await readFileAsDataUrl(file);
+            renderIconPack();
+            renderIconPreview();
+            logMessage(`Ícono personalizado cargado: ${file.name}`, 'success');
+        }
+        function renderIconPreview() {
+            const box = document.getElementById('app-icon-preview');
+            const faEl = document.getElementById('app-icon-fa');
+            const imgEl = document.getElementById('app-icon-img');
+            const badge = document.getElementById('topbar-icon-badge');
+            const pack = ICON_PACK.find(i => i.id === appState.iconPackId) || ICON_PACK[0];
+
+            box.style.background = appState.iconBg || '#4f46e5';
+            if (appState.customIconDataUrl) {
+                faEl.classList.add('hidden');
+                imgEl.src = appState.customIconDataUrl;
+                imgEl.classList.remove('hidden');
+                if (badge) badge.innerHTML = `<img src="${appState.customIconDataUrl}" class="w-full h-full object-cover">`;
+            } else {
+                imgEl.classList.add('hidden');
+                faEl.className = `${pack.fa}`;
+                faEl.classList.remove('hidden');
+                if (badge) badge.innerHTML = `<i class="${pack.fa}"></i>`;
+            }
+        }
+        function buildIconSvg(size = 512) {
+            const pack = ICON_PACK.find(i => i.id === appState.iconPackId) || ICON_PACK[0];
+            const letter = (appState.appName || 'DN').trim().slice(0, 2).toUpperCase();
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="${appState.iconBg || pack.bg}"/>
+  <circle cx="${size/2}" cy="${size*0.42}" r="${size*0.22}" fill="rgba(255,255,255,0.18)"/>
+  <text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="bold" font-size="${Math.round(size*0.24)}">${escapeXml(letter)}</text>
+</svg>`;
+        }
+
+        // PEGAR HTML DIRECTO
+        function savePastedHtml() {
+            const nameRaw = (document.getElementById('paste-html-name').value || 'index.html').trim();
+            const safeName = /\.(html?|htm)$/i.test(nameRaw) ? nameRaw : `${nameRaw}.html`;
+            const code = document.getElementById('paste-html-code').value || '';
+            if (!code.trim()) return showToast('Pegá código HTML primero');
+
+            const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(code);
+            const idx = appState.assets.findIndex(a => a.name === safeName);
+            const item = { name: safeName, isText: true, text: code, dataUrl };
+            if (idx >= 0) appState.assets[idx] = item;
+            else appState.assets.push(item);
+
+            renderAssetsAndLibs();
+            logMessage(`HTML pegado guardado en app/src/main/assets/${safeName}`, 'success');
+            showToast(`Guardado: ${safeName}`);
+        }
+
         function addComponent(type) {
             idCounter++;
             const defaultTexts = {
@@ -472,6 +613,7 @@
             appState.primaryColor = document.getElementById('prop-app-color').value;
             document.getElementById('prop-app-color-text').innerText = appState.primaryColor;
             document.getElementById('header-app-name').innerText = appState.appName;
+            renderIconPreview();
             renderAll(false);
         }
         function updateSelectedProp(prop, value) {
@@ -500,7 +642,7 @@
         async function handleAssetUpload(event) {
             const files = [...(event.target.files || [])];
             for (const file of files) {
-                const isText = /\.(html?|css|js|json|m3u|m3u8|txt|xml)$/i.test(file.name);
+                const isText = /\.(html?|css|js|json|m3u|m3u8|txt|xml|svg)$/i.test(file.name);
                 const text = isText ? await file.text() : '';
                 const dataUrl = await readFileAsDataUrl(file);
                 const idx = appState.assets.findIndex(a => a.name === file.name);
@@ -629,7 +771,12 @@
                 } else if (el.type === 'VideoView') {
                     wrapper.innerHTML = `<div class="bg-black rounded-lg overflow-hidden shadow relative"><video id="vid-${el.id}" src="${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}" class="w-full h-36 object-cover" controls playsinline></video><div class="bg-gray-900/90 text-[10px] text-gray-300 px-2 py-1 flex justify-between"><span><i class="fa-solid fa-film text-red-400 mr-1"></i>${el.id}</span><span class="text-green-400">VideoView</span></div></div>`;
                 } else if (el.type === 'WebView') {
-                    wrapper.innerHTML = `<div class="bg-white border border-indigo-200 rounded-lg p-3 shadow-sm"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 mb-1"><span><i class="fa-solid fa-globe mr-1"></i>WebView (${el.id})</span><span class="text-green-600">JS ON</span></div><div class="text-[10px] text-gray-500 truncate">${escapeXml(el.webUrl || 'file:///android_asset/index.html')}</div></div>`;
+                    const matchedAsset = appState.assets.find(a => (el.webUrl || '').endsWith('/' + a.name) || el.webUrl === a.name);
+                    if (matchedAsset && matchedAsset.isText && /\.html?$/i.test(matchedAsset.name)) {
+                        wrapper.innerHTML = `<div class="bg-white border border-indigo-200 rounded-lg overflow-hidden shadow-sm"><div class="bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700 flex justify-between"><span>WebView: ${escapeXml(matchedAsset.name)}</span><span>LIVE HTML</span></div><iframe srcdoc="${escapeXml(matchedAsset.text)}" class="w-full h-44 border-0"></iframe></div>`;
+                    } else {
+                        wrapper.innerHTML = `<div class="bg-white border border-indigo-200 rounded-lg p-3 shadow-sm"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 mb-1"><span><i class="fa-solid fa-globe mr-1"></i>WebView (${el.id})</span><span class="text-green-600">JS ON</span></div><div class="text-[10px] text-gray-500 truncate">${escapeXml(el.webUrl || 'file:///android_asset/index.html')}</div></div>`;
+                    }
                 } else if (el.type === 'LinearV') {
                     wrapper.innerHTML = `<div class="border-2 border-dashed border-cyan-500/70 bg-cyan-50/50 rounded-lg p-2.5 flex flex-col gap-2"><span class="text-[10px] font-bold text-cyan-700 uppercase">LinearLayout (V) - ${el.text}</span><div class="bg-white p-2 rounded border border-cyan-200 text-xs text-gray-600 text-center">Hijo 1</div></div>`;
                 } else if (el.type === 'LinearH') {
@@ -747,7 +894,7 @@
         }
 
         function generateManifest() {
-            return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application\n        android:allowBackup="true"\n        android:label="@string/app_name"\n        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"\n        android:usesCleartextTraffic="true">\n        <activity\n            android:name=".MainActivity"\n            android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
+            return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application\n        android:allowBackup="true"\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"\n        android:label="@string/app_name"\n        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"\n        android:usesCleartextTraffic="true">\n        <activity\n            android:name=".MainActivity"\n            android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
         }
 
         function runApp() {
@@ -822,6 +969,23 @@
             zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n    <string name="signing_sha1">${escapeXml(appState.sha1 || '')}</string>\n</resources>\n`);
             zip.file('app/src/main/res/values/colors.xml', `<resources>\n    <color name="primary">${appState.primaryColor}</color>\n</resources>\n`);
 
+            // Íconos en mipmap
+            const mipmaps = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
+            if (appState.customIconDataUrl) {
+                const base64Icon = (appState.customIconDataUrl.split(',')[1] || '');
+                mipmaps.forEach(m => {
+                    zip.file(`app/src/main/res/${m}/ic_launcher.png`, base64Icon, { base64: true });
+                    zip.file(`app/src/main/res/${m}/ic_launcher_round.png`, base64Icon, { base64: true });
+                });
+            } else {
+                const svgIcon = buildIconSvg(512);
+                mipmaps.forEach(m => {
+                    zip.file(`app/src/main/res/${m}/ic_launcher.svg`, svgIcon);
+                    zip.file(`app/src/main/res/${m}/ic_launcher_round.svg`, svgIcon);
+                });
+            }
+
+            // Assets / HTML / Imágenes
             for (const asset of (appState.assets || [])) {
                 if (asset.isText) {
                     zip.file(`app/src/main/assets/${asset.name}`, asset.text);
@@ -832,9 +996,9 @@
             }
 
             const blob = await zip.generateAsync({ type: 'blob' });
-            triggerBlobDownload(blob, `${safeApp}-AndroidStudio.zip`);
-            logMessage(`Proyecto Android Studio exportado: ${safeApp}-AndroidStudio.zip`, 'success');
-            showToast('¡Proyecto .ZIP descargado!');
+            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v3.zip`);
+            logMessage(`Proyecto Android Studio v3 exportado: ${safeApp}-AndroidStudio-v3.zip`, 'success');
+            showToast('¡Proyecto .ZIP v3 descargado!');
         }
     </script>
 </body>
