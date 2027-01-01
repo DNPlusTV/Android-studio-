@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps</title>
+    <title>Android Studio - Programador Visual de Apps (Real Export)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Estilos personalizados estilo Darcula (Android Studio Dark Theme) */
         :root {
             --bg-main: #1e1f22;
             --bg-panel: #2b2d30;
@@ -18,141 +18,97 @@
             --accent: #3574f0;
             --accent-green: #57965c;
         }
-
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
         }
-
-        .font-mono-code {
-            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
-        }
-
-        /* Scrollbars discretos */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-main);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #4e5157;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #61646b;
-        }
-
-        /* Marco del teléfono emulador */
-        .phone-frame {
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #444;
-        }
-
-        /* Efecto de componente seleccionado en el diseñador */
-        .design-selected {
-            outline: 2px dashed #3574f0 !important;
-            outline-offset: 2px;
-        }
-
-        .design-element:hover {
-            outline: 1px dashed rgba(53, 116, 240, 0.6);
-            cursor: pointer;
-        }
+        .font-mono-code { font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #4e5157; border-radius: 4px; }
+        .phone-frame { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #444; }
+        .design-selected { outline: 2px dashed #3574f0 !important; outline-offset: 2px; }
+        .design-element:hover { outline: 1px dashed rgba(53, 116, 240, 0.6); cursor: pointer; }
     </style>
 </head>
 <body class="h-screen flex flex-col select-none">
 
-    <!-- BARRA SUPERIOR (Toolbar de Android Studio) -->
+    <!-- BARRA SUPERIOR -->
     <header class="h-12 bg-[#2b2d30] border-b border-[#393b40] flex items-center justify-between px-4 shrink-0">
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-3">
             <div class="flex items-center space-x-2">
                 <i class="fa-brands fa-android text-[#3ddc84] text-xl"></i>
-                <span class="font-semibold text-white text-sm">Android Studio <span class="text-xs text-gray-400 font-normal">Mini Builder</span></span>
+                <span class="font-semibold text-white text-sm">Android Studio <span class="text-xs text-gray-400 font-normal">Mini Builder Pro</span></span>
             </div>
             <div class="h-5 w-[1px] bg-[#393b40]"></div>
             <div class="flex items-center space-x-2 text-xs bg-[#1e1f22] px-2.5 py-1 rounded border border-[#393b40]">
                 <i class="fa-solid fa-folder text-blue-400"></i>
-                <span class="text-gray-300">MiPrimeraApp</span>
+                <span class="text-gray-300" id="header-app-name">MiPrimeraApp</span>
                 <span class="text-gray-500">/</span>
                 <span class="text-white" id="active-file-label">activity_main.xml</span>
             </div>
         </div>
 
-        <!-- Botones de Acción / Emulador -->
-        <div class="flex items-center space-x-3">
-            <div class="flex items-center bg-[#1e1f22] rounded px-2 py-1 text-xs border border-[#393b40]">
+        <div class="flex items-center space-x-2">
+            <div class="hidden sm:flex items-center bg-[#1e1f22] rounded px-2 py-1 text-xs border border-[#393b40]">
                 <i class="fa-solid fa-mobile-screen text-green-400 mr-2"></i>
                 <select id="device-select" class="bg-transparent text-white outline-none cursor-pointer">
                     <option value="pixel">Pixel 8 (API 34)</option>
                     <option value="galaxy">Galaxy S24 (API 34)</option>
                 </select>
             </div>
-            
-            <button onclick="runApp()" class="flex items-center space-x-1.5 bg-[#57965c] hover:bg-[#49824e] text-white px-3 py-1 rounded text-xs font-medium transition shadow">
+
+            <button onclick="runApp()" id="btn-run" class="flex items-center space-x-1.5 bg-[#57965c] hover:bg-[#49824e] text-white px-3 py-1 rounded text-xs font-medium transition shadow">
                 <i class="fa-solid fa-play"></i>
-                <span>Run 'app'</span>
+                <span>Run</span>
+            </button>
+            <button onclick="stopApp()" id="btn-stop" class="hidden items-center space-x-1.5 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs font-medium transition shadow">
+                <i class="fa-solid fa-stop"></i>
+                <span>Stop</span>
             </button>
 
-            <button onclick="exportCode()" class="flex items-center space-x-1.5 bg-[#3574f0] hover:bg-[#2a5ec4] text-white px-3 py-1 rounded text-xs font-medium transition">
-                <i class="fa-solid fa-download"></i>
-                <span>Exportar</span>
+            <button onclick="exportProjectZip()" class="flex items-center space-x-1.5 bg-[#3574f0] hover:bg-[#2a5ec4] text-white px-3 py-1 rounded text-xs font-medium transition" title="Descargar proyecto Android Studio real (.zip)">
+                <i class="fa-solid fa-file-zipper"></i>
+                <span>Exportar .ZIP</span>
             </button>
         </div>
     </header>
 
-    <!-- ÁREA DE TRABAJO PRINCIPAL -->
+    <!-- ÁREA DE TRABAJO -->
     <div class="flex-1 flex overflow-hidden">
 
-        <!-- PANEL IZQUIERDO: Explorador de Proyectos y Paleta de Componentes -->
+        <!-- PANEL IZQUIERDO -->
         <aside class="w-64 bg-[#2b2d30] border-r border-[#393b40] flex flex-col shrink-0">
-            <!-- Tabs del panel izquierdo -->
             <div class="flex border-b border-[#393b40] text-xs font-medium">
                 <button onclick="switchLeftTab('palette')" id="tab-palette" class="flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30">Paleta UI</button>
                 <button onclick="switchLeftTab('project')" id="tab-project" class="flex-1 py-2 text-gray-400 hover:text-white">Proyecto</button>
             </div>
 
-            <!-- Contenido: Paleta UI -->
             <div id="panel-palette" class="flex-1 overflow-y-auto p-3 space-y-4">
                 <div>
                     <h3 class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-2">Widgets Básicos</h3>
                     <div class="grid grid-cols-1 gap-1.5">
                         <button onclick="addComponent('TextView')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-font text-blue-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">TextView</div>
-                                <div class="text-[10px] text-gray-400">Texto o etiqueta</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">TextView</div><div class="text-[10px] text-gray-400">Texto o etiqueta</div></div>
                         </button>
                         <button onclick="addComponent('Button')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-square text-green-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">Button</div>
-                                <div class="text-[10px] text-gray-400">Botón interactivo</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">Button</div><div class="text-[10px] text-gray-400">Botón interactivo</div></div>
                         </button>
                         <button onclick="addComponent('EditText')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-i-cursor text-yellow-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">EditText</div>
-                                <div class="text-[10px] text-gray-400">Campo de entrada</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">EditText</div><div class="text-[10px] text-gray-400">Campo de entrada</div></div>
                         </button>
                         <button onclick="addComponent('Card')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-id-card text-purple-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">Material Card</div>
-                                <div class="text-[10px] text-gray-400">Tarjeta contenedora</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">Material Card</div><div class="text-[10px] text-gray-400">Tarjeta contenedora</div></div>
                         </button>
                         <button onclick="addComponent('VideoView')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-video text-red-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">VideoView</div>
-                                <div class="text-[10px] text-gray-400">Reproductor multimedia</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">VideoView</div><div class="text-[10px] text-gray-400">Reproductor MP4/HLS</div></div>
                         </button>
                     </div>
                 </div>
@@ -162,123 +118,89 @@
                     <div class="grid grid-cols-1 gap-1.5">
                         <button onclick="addComponent('LinearV')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-grip-lines-vertical text-cyan-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">LinearLayout (V)</div>
-                                <div class="text-[10px] text-gray-400">Contenedor vertical</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">LinearLayout (V)</div><div class="text-[10px] text-gray-400">Contenedor vertical</div></div>
                         </button>
                         <button onclick="addComponent('LinearH')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-grip-lines text-teal-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">LinearLayout (H)</div>
-                                <div class="text-[10px] text-gray-400">Contenedor horizontal</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">LinearLayout (H)</div><div class="text-[10px] text-gray-400">Contenedor horizontal</div></div>
                         </button>
                         <button onclick="addComponent('SliderH')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-sliders text-orange-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">Slider Horizontal</div>
-                                <div class="text-[10px] text-gray-400">SeekBar / Control H</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">Slider Horizontal</div><div class="text-[10px] text-gray-400">SeekBar / Control H</div></div>
                         </button>
                         <button onclick="addComponent('SliderV')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
                             <i class="fa-solid fa-sliders fa-rotate-90 text-pink-400 w-4 text-center"></i>
-                            <div>
-                                <div class="text-xs text-white font-medium">Slider Vertical</div>
-                                <div class="text-[10px] text-gray-400">SeekBar / Control V</div>
-                            </div>
+                            <div><div class="text-xs text-white font-medium">Slider Vertical</div><div class="text-[10px] text-gray-400">SeekBar / Control V</div></div>
                         </button>
                     </div>
                 </div>
 
                 <div>
                     <h3 class="text-[11px] uppercase tracking-wider text-gray-400 font-bold mb-2">Árbol de Vistas</h3>
-                    <div id="component-tree" class="space-y-1 text-xs bg-[#1e1f22] p-2 rounded border border-[#393b40] min-h-[100px]">
-                        <!-- Se llena dinámicamente -->
-                    </div>
+                    <div id="component-tree" class="space-y-1 text-xs bg-[#1e1f22] p-2 rounded border border-[#393b40] min-h-[100px]"></div>
                 </div>
             </div>
 
-            <!-- Contenido: Explorador de Proyecto -->
-            <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-1.5">
+            <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-2">
                 <div class="flex items-center space-x-1.5 text-gray-300 font-medium">
-                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                    <i class="fa-solid fa-folder-open text-blue-400"></i>
-                    <span>app</span>
+                    <i class="fa-solid fa-folder-open text-blue-400"></i><span>app/src/main</span>
                 </div>
                 <div class="pl-4 space-y-1.5">
-                    <div class="flex items-center space-x-1.5 text-gray-300">
-                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                        <i class="fa-solid fa-folder text-orange-400"></i>
-                        <span>java/com.ejemplo.app</span>
+                    <div onclick="switchCenterMode('manifest')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-amber-300">
+                        <i class="fa-solid fa-file-shield"></i><span>AndroidManifest.xml</span>
                     </div>
-                    <div onclick="switchCenterMode('kotlin')" class="pl-5 flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-cyan-400">
-                        <i class="fa-solid fa-file-code"></i>
-                        <span>MainActivity.kt</span>
+                    <div onclick="switchCenterMode('kotlin')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-cyan-400">
+                        <i class="fa-solid fa-file-code"></i><span>MainActivity.kt</span>
                     </div>
-                    <div class="flex items-center space-x-1.5 text-gray-300 mt-2">
-                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                        <i class="fa-solid fa-folder text-green-400"></i>
-                        <span>res/layout</span>
+                    <div onclick="switchCenterMode('xml')" class="flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-green-300">
+                        <i class="fa-solid fa-mobile"></i><span>res/layout/activity_main.xml</span>
                     </div>
-                    <div onclick="switchCenterMode('design')" class="pl-5 flex items-center space-x-1.5 p-1 rounded hover:bg-[#393b40] cursor-pointer text-green-300">
-                        <i class="fa-solid fa-mobile"></i>
-                        <span>activity_main.xml</span>
-                    </div>
+                </div>
+
+                <div class="border-t border-[#393b40] pt-3 space-y-1.5">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase mb-1">Descargas Rápidas</div>
+                    <button onclick="downloadSingleFile('activity_main.xml', document.getElementById('xml-editor').value, 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-green-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>activity_main.xml
+                    </button>
+                    <button onclick="downloadSingleFile('MainActivity.kt', document.getElementById('kotlin-editor').value, 'text/plain')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-cyan-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>MainActivity.kt
+                    </button>
+                    <button onclick="downloadSingleFile('AndroidManifest.xml', generateManifest(), 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-amber-300">
+                        <i class="fa-solid fa-download mr-1.5"></i>AndroidManifest.xml
+                    </button>
                 </div>
             </div>
         </aside>
 
-        <!-- PANEL CENTRAL: Diseñador Visual / Editor de Código -->
+        <!-- PANEL CENTRAL -->
         <main class="flex-1 flex flex-col bg-[#1e1f22] overflow-hidden relative">
-            <!-- Selector de vista (Design / XML / Kotlin) -->
             <div class="h-9 bg-[#2b2d30] border-b border-[#393b40] flex items-center justify-between px-3 text-xs shrink-0">
-                <div class="flex space-x-1">
-                    <button onclick="switchCenterMode('design')" id="btn-mode-design" class="px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Design
-                    </button>
-                    <button onclick="switchCenterMode('xml')" id="btn-mode-xml" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">
-                        <i class="fa-solid fa-code mr-1"></i> XML
-                    </button>
-                    <button onclick="switchCenterMode('kotlin')" id="btn-mode-kotlin" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">
-                        <i class="fa-brands fa-kickstarter-k mr-1 text-purple-400"></i> MainActivity.kt
-                    </button>
+                <div class="flex space-x-1 overflow-x-auto">
+                    <button onclick="switchCenterMode('design')" id="btn-mode-design" class="px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition">Design</button>
+                    <button onclick="switchCenterMode('xml')" id="btn-mode-xml" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">XML</button>
+                    <button onclick="switchCenterMode('kotlin')" id="btn-mode-kotlin" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">MainActivity.kt</button>
+                    <button onclick="switchCenterMode('manifest')" id="btn-mode-manifest" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">Manifest</button>
                 </div>
-                <div class="text-[11px] text-gray-400" id="status-mode-text">Modo Edición Visual - Haz clic en un componente para editarlo</div>
+                <div class="hidden md:block text-[11px] text-gray-400" id="status-mode-text">Modo Edición Visual</div>
             </div>
 
-            <!-- VISTA 1: Diseñador Visual (Emulador Interactivo) -->
+            <!-- VISTA 1: Diseñador -->
             <div id="view-design" class="flex-1 flex items-center justify-center p-6 overflow-auto bg-[radial-gradient(#393b40_1px,transparent_1px)] [background-size:16px_16px]">
-                <!-- Teléfono Virtual -->
                 <div class="phone-frame w-[320px] h-[640px] bg-white rounded-[38px] p-3 flex flex-col relative shrink-0 border-[6px] border-[#111]">
-                    <!-- Notch / Cámara -->
                     <div class="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-5 bg-[#111] rounded-b-xl z-20 flex items-center justify-center">
                         <div class="w-2.5 h-2.5 rounded-full bg-[#222] border border-[#333]"></div>
                     </div>
-
-                    <!-- Pantalla de Android -->
                     <div id="android-screen" class="flex-1 bg-gray-50 rounded-[28px] overflow-hidden flex flex-col relative">
-                        <!-- Barra de Estado Android -->
-                        <div class="h-7 bg-indigo-700 text-white text-[10px] px-4 flex items-center justify-between pt-1 shrink-0">
+                        <div class="h-7 bg-indigo-700 text-white text-[10px] px-4 flex items-center justify-between pt-1 shrink-0" id="app-statusbar">
                             <span>09:41</span>
                             <div class="flex items-center space-x-1.5">
-                                <i class="fa-solid fa-wifi"></i>
-                                <i class="fa-solid fa-signal"></i>
-                                <i class="fa-solid fa-battery-full"></i>
+                                <i class="fa-solid fa-wifi"></i><i class="fa-solid fa-signal"></i><i class="fa-solid fa-battery-full"></i>
                             </div>
                         </div>
-
-                        <!-- Top App Bar -->
                         <div id="app-topbar" class="h-12 bg-indigo-600 text-white flex items-center px-4 shadow-md shrink-0">
                             <span id="app-title-display" class="font-medium text-base">MiPrimeraApp</span>
                         </div>
-
-                        <!-- Contenedor Dinámico de Componentes UI -->
-                        <div id="screen-canvas" class="flex-1 p-4 flex flex-col gap-3 overflow-y-auto">
-                            <!-- Los componentes agregados se renderizan aquí -->
-                        </div>
-
-                        <!-- Barra de Navegación Android -->
+                        <div id="screen-canvas" class="flex-1 p-4 flex flex-col gap-3 overflow-y-auto"></div>
                         <div class="h-6 bg-white border-t border-gray-200 flex items-center justify-center shrink-0">
                             <div class="w-28 h-1 bg-gray-400 rounded-full"></div>
                         </div>
@@ -286,48 +208,45 @@
                 </div>
             </div>
 
-            <!-- VISTA 2: Editor de Código XML -->
+            <!-- VISTAS DE CÓDIGO -->
             <div id="view-xml" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
                 <textarea id="xml-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
             </div>
-
-            <!-- VISTA 3: Editor de Código Kotlin -->
             <div id="view-kotlin" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
                 <textarea id="kotlin-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
             </div>
+            <div id="view-manifest" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
+                <textarea id="manifest-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
+            </div>
 
-            <!-- Consola / Logcat Inferior -->
+            <!-- LOGCAT -->
             <div class="h-32 bg-[#2b2d30] border-t border-[#393b40] flex flex-col shrink-0">
                 <div class="h-7 px-3 border-b border-[#393b40] flex items-center justify-between text-[11px]">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-white font-semibold"><i class="fa-solid fa-terminal text-green-400 mr-1"></i> Logcat</span>
-                        <span class="text-gray-400">| Build Output</span>
-                    </div>
+                    <span class="text-white font-semibold"><i class="fa-solid fa-terminal text-green-400 mr-1"></i> Logcat | Build Output</span>
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Android Studio Builder inicializado correctamente.</div>
-                    <div class="text-gray-400">[SYSTEM] Listo para compilar app en dispositivo virtual.</div>
+                    <div class="text-green-400">[INFO] Android Studio Builder Pro listo.</div>
+                    <div class="text-gray-400">[SYSTEM] Exporta el proyecto completo en .ZIP listo para Android Studio.</div>
                 </div>
             </div>
         </main>
 
-        <!-- PANEL DERECHO: Inspector de Atributos -->
+        <!-- PANEL DERECHO -->
         <aside class="w-72 bg-[#2b2d30] border-l border-[#393b40] flex flex-col shrink-0">
             <div class="p-3 border-b border-[#393b40] flex items-center justify-between">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-white">Atributos</h2>
-                <button id="btn-delete-el" onclick="deleteSelected()" class="hidden text-red-400 hover:text-red-300 text-xs" title="Eliminar componente">
+                <button id="btn-delete-el" onclick="deleteSelected()" class="hidden text-red-400 hover:text-red-300 text-xs">
                     <i class="fa-solid fa-trash"></i> Eliminar
                 </button>
             </div>
 
-            <div id="attributes-panel" class="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
-                <div id="no-selection" class="text-center text-gray-500 py-8">
+            <div class="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
+                <div id="no-selection" class="text-center text-gray-500 py-6">
                     <i class="fa-solid fa-arrow-pointer text-2xl mb-2 block"></i>
-                    Selecciona un elemento en la pantalla del teléfono para editar sus propiedades.
+                    Selecciona un elemento para editarlo.
                 </div>
 
-                <!-- Propiedades Globales de la App -->
                 <div class="border-t border-[#393b40] pt-3 space-y-2.5">
                     <h3 class="text-[11px] font-bold text-gray-400 uppercase">Configuración App</h3>
                     <div>
@@ -335,7 +254,11 @@
                         <input type="text" id="prop-app-name" value="MiPrimeraApp" oninput="updateAppConfig()" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
                     </div>
                     <div>
-                        <label class="block text-gray-400 mb-1">Color Principal (Theme)</label>
+                        <label class="block text-gray-400 mb-1">Paquete (package)</label>
+                        <input type="text" id="prop-package-name" value="com.dnplus.miprimeraapp" oninput="updateAppConfig()" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white font-mono-code text-[11px] outline-none focus:border-[#3574f0]">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Color Principal</label>
                         <div class="flex space-x-2">
                             <input type="color" id="prop-app-color" value="#4f46e5" oninput="updateAppConfig()" class="w-8 h-7 bg-transparent border-0 cursor-pointer">
                             <span id="prop-app-color-text" class="self-center text-gray-300 font-mono-code">#4f46e5</span>
@@ -343,35 +266,28 @@
                     </div>
                 </div>
 
-                <!-- Propiedades del Elemento Seleccionado -->
                 <div id="element-props" class="hidden border-t border-[#393b40] pt-3 space-y-3">
                     <h3 class="text-[11px] font-bold text-[#3574f0] uppercase" id="selected-type-label">Componente</h3>
-                    
                     <div>
                         <label class="block text-gray-400 mb-1">ID (android:id)</label>
                         <input type="text" id="prop-id" oninput="updateSelectedProp('id', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white font-mono-code outline-none focus:border-[#3574f0]">
                     </div>
-
                     <div>
                         <label class="block text-gray-400 mb-1">Texto (android:text)</label>
                         <input type="text" id="prop-text" oninput="updateSelectedProp('text', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
                     </div>
-
                     <div id="action-toast-group" class="hidden">
-                        <label class="block text-gray-400 mb-1">Acción al hacer clic (Toast / Evento)</label>
-                        <input type="text" id="prop-action" oninput="updateSelectedProp('action', this.value)" placeholder="Mensaje al pulsar..." class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
+                        <label class="block text-gray-400 mb-1">Acción al pulsar (Toast)</label>
+                        <input type="text" id="prop-action" oninput="updateSelectedProp('action', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
                     </div>
-
                     <div id="video-url-group" class="hidden">
-                        <label class="block text-gray-400 mb-1">URL del Video (MP4)</label>
-                        <input type="text" id="prop-video-url" oninput="updateSelectedProp('videoUrl', this.value)" placeholder="https://.../video.mp4" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
+                        <label class="block text-gray-400 mb-1">URL del Video (MP4 / M3U8)</label>
+                        <input type="text" id="prop-video-url" oninput="updateSelectedProp('videoUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
                     </div>
-
                     <div id="slider-val-group" class="hidden">
                         <label class="block text-gray-400 mb-1">Valor Inicial (0 - 100)</label>
                         <input type="number" min="0" max="100" id="prop-value" oninput="updateSelectedProp('value', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
                     </div>
-
                     <div>
                         <label class="block text-gray-400 mb-1">Color de Texto / Fondo</label>
                         <input type="color" id="prop-color" oninput="updateSelectedProp('color', this.value)" class="w-full h-8 bg-transparent border border-[#393b40] rounded cursor-pointer">
@@ -381,49 +297,43 @@
         </aside>
     </div>
 
-    <!-- Modal / Notificación Toast simulada dentro del proyecto -->
-    <div id="android-toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-black/85 text-white px-5 py-2.5 rounded-full text-xs shadow-2xl hidden z-50 transition-all border border-gray-600">
+    <div id="android-toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-black/85 text-white px-5 py-2.5 rounded-full text-xs shadow-2xl hidden z-50 border border-gray-600">
         Mensaje Toast
     </div>
 
     <script>
-        // Estado inicial de la aplicación Android
         let appState = {
             appName: 'MiPrimeraApp',
+            packageName: 'com.dnplus.miprimeraapp',
             primaryColor: '#4f46e5',
             isRunning: false,
             selectedId: null,
             elements: [
-                {
-                    id: 'tvBienvenida',
-                    type: 'TextView',
-                    text: '¡Hola desde Android!',
-                    color: '#1f2937',
-                    action: ''
-                },
-                {
-                    id: 'etNombre',
-                    type: 'EditText',
-                    text: 'Escribe tu nombre...',
-                    color: '#4b5563',
-                    action: ''
-                },
-                {
-                    id: 'btnSaludar',
-                    type: 'Button',
-                    text: 'Presionar Botón',
-                    color: '#4f46e5',
-                    action: '¡Botón presionado con éxito!'
-                }
+                { id: 'tvBienvenida', type: 'TextView', text: '¡Hola desde Android!', color: '#1f2937', action: '' },
+                { id: 'etNombre', type: 'EditText', text: 'Escribe tu nombre...', color: '#4b5563', action: '' },
+                { id: 'btnSaludar', type: 'Button', text: 'Presionar Botón', color: '#4f46e5', action: '¡Botón presionado con éxito!' }
             ]
         };
-
         let idCounter = 1;
 
-        // Inicialización
-        window.onload = () => {
-            renderAll();
-        };
+        function sanitizeId(raw) {
+            const clean = String(raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
+            if (!clean) return `view_${idCounter}`;
+            return /^[0-9]/.test(clean) ? `v_${clean}` : clean;
+        }
+        function escapeXml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function escapeKt(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ');
+        }
+        function getSafePackage() {
+            const raw = String(appState.packageName || '').trim().toLowerCase().replace(/[^a-z0-9.]/g, '');
+            const parts = raw.split('.').filter(Boolean);
+            return parts.length >= 2 ? parts.join('.') : `com.dnplus.${(appState.appName || 'miapp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'miapp'}`;
+        }
+
+        window.onload = () => renderAll();
 
         function logMessage(msg, type = 'info') {
             const consoleEl = document.getElementById('logcat-console');
@@ -432,84 +342,57 @@
             consoleEl.innerHTML += `<div class="${colorClass}">[${time}] ${msg}</div>`;
             consoleEl.scrollTop = consoleEl.scrollHeight;
         }
-
-        function clearLog() {
-            document.getElementById('logcat-console').innerHTML = '';
-        }
-
-        // Mostrar Toast visual (sin usar alert)
+        function clearLog() { document.getElementById('logcat-console').innerHTML = ''; }
         function showToast(msg) {
             const toast = document.getElementById('android-toast');
             toast.innerText = msg;
             toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2500);
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
         }
 
-        // Cambio de pestañas en panel izquierdo
         function switchLeftTab(tab) {
             document.getElementById('panel-palette').classList.toggle('hidden', tab !== 'palette');
             document.getElementById('panel-project').classList.toggle('hidden', tab !== 'project');
-            
-            document.getElementById('tab-palette').className = tab === 'palette' 
-                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30' 
+            document.getElementById('tab-palette').className = tab === 'palette'
+                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30'
                 : 'flex-1 py-2 text-gray-400 hover:text-white';
-            document.getElementById('tab-project').className = tab === 'project' 
-                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30' 
+            document.getElementById('tab-project').className = tab === 'project'
+                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30'
                 : 'flex-1 py-2 text-gray-400 hover:text-white';
         }
 
-        // Cambio de vista central (Design / XML / Kotlin)
         function switchCenterMode(mode) {
-            document.getElementById('view-design').classList.toggle('hidden', mode !== 'design');
-            document.getElementById('view-xml').classList.toggle('hidden', mode !== 'xml');
-            document.getElementById('view-kotlin').classList.toggle('hidden', mode !== 'kotlin');
-
-            const modes = ['design', 'xml', 'kotlin'];
-            modes.forEach(m => {
+            ['design', 'xml', 'kotlin', 'manifest'].forEach(m => {
+                document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
                 const btn = document.getElementById(`btn-mode-${m}`);
-                if (m === mode) {
-                    btn.className = 'px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition';
-                } else {
-                    btn.className = 'px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition';
-                }
+                btn.className = m === mode
+                    ? 'px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition'
+                    : 'px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition';
             });
-
-            const fileLabel = document.getElementById('active-file-label');
-            const statusText = document.getElementById('status-mode-text');
-
-            if (mode === 'design') {
-                fileLabel.innerText = 'activity_main.xml';
-                statusText.innerText = 'Modo Edición Visual - Haz clic en un componente para editarlo';
-            } else if (mode === 'xml') {
-                fileLabel.innerText = 'activity_main.xml';
-                statusText.innerText = 'Código XML generado automáticamente';
-                generateXML();
-            } else {
-                fileLabel.innerText = 'MainActivity.kt';
-                statusText.innerText = 'Lógica Kotlin generada automáticamente';
-                generateKotlin();
-            }
+            const labels = {
+                design: ['activity_main.xml', 'Modo Edición Visual'],
+                xml: ['activity_main.xml', 'Código XML real'],
+                kotlin: ['MainActivity.kt', 'Código Kotlin real'],
+                manifest: ['AndroidManifest.xml', 'Manifiesto Android']
+            };
+            document.getElementById('active-file-label').innerText = labels[mode][0];
+            document.getElementById('status-mode-text').innerText = labels[mode][1];
+            if (mode === 'xml') generateXML();
+            if (mode === 'kotlin') generateKotlin();
+            if (mode === 'manifest') document.getElementById('manifest-editor').value = generateManifest();
         }
 
-        // Agregar componente a la pantalla
         function addComponent(type) {
             idCounter++;
             const defaultTexts = {
-                TextView: 'Nuevo Texto',
-                Button: 'Nuevo Botón',
-                EditText: 'Campo de texto',
-                Card: 'Título de Tarjeta',
-                VideoView: 'videoView1',
-                LinearV: 'Linear Vertical',
-                LinearH: 'Linear Horizontal',
-                SliderH: 'Slider H',
-                SliderV: 'Slider V'
+                TextView: 'Nuevo Texto', Button: 'Nuevo Botón', EditText: 'Campo de texto',
+                Card: 'Título de Tarjeta', VideoView: 'videoView1', LinearV: 'Linear Vertical',
+                LinearH: 'Linear Horizontal', SliderH: 'Slider H', SliderV: 'Slider V'
             };
             const newEl = {
-                id: `${type.toLowerCase()}_${idCounter}`,
-                type: type,
+                id: sanitizeId(`${type.toLowerCase()}_${idCounter}`),
+                type,
                 text: defaultTexts[type] || type,
                 color: type === 'Button' ? appState.primaryColor : '#1f2937',
                 action: type === 'Button' ? `Clic en ${type}_${idCounter}` : '',
@@ -522,13 +405,7 @@
             renderAll();
         }
 
-        // Seleccionar componente
-        function selectElement(id) {
-            appState.selectedId = id;
-            renderAll();
-        }
-
-        // Eliminar componente seleccionado
+        function selectElement(id) { appState.selectedId = id; renderAll(); }
         function deleteSelected() {
             if (!appState.selectedId) return;
             appState.elements = appState.elements.filter(el => el.id !== appState.selectedId);
@@ -536,46 +413,46 @@
             appState.selectedId = null;
             renderAll();
         }
-
-        // Actualizar configuración global de la app
         function updateAppConfig() {
             appState.appName = document.getElementById('prop-app-name').value || 'MiApp';
+            appState.packageName = document.getElementById('prop-package-name').value || 'com.dnplus.miapp';
             appState.primaryColor = document.getElementById('prop-app-color').value;
             document.getElementById('prop-app-color-text').innerText = appState.primaryColor;
-            renderAll();
+            document.getElementById('header-app-name').innerText = appState.appName;
+            renderAll(false);
         }
-
-        // Actualizar propiedad de un componente
         function updateSelectedProp(prop, value) {
             const el = appState.elements.find(e => e.id === appState.selectedId);
             if (!el) return;
-            el[prop] = value;
             if (prop === 'id') {
-                appState.selectedId = value;
+                const safe = sanitizeId(value);
+                el.id = safe;
+                appState.selectedId = safe;
+            } else {
+                el[prop] = value;
             }
             renderAll(false);
         }
 
-        // Renderizar pantalla, árbol y atributos
         function renderAll(updateInputs = true) {
-            // Actualizar cabecera del teléfono
             document.getElementById('app-title-display').innerText = appState.appName;
+            document.getElementById('header-app-name').innerText = appState.appName;
             document.getElementById('app-topbar').style.backgroundColor = appState.primaryColor;
+            document.getElementById('app-statusbar').style.backgroundColor = appState.primaryColor;
 
-            // Renderizar canvas del teléfono
             const canvas = document.getElementById('screen-canvas');
             canvas.innerHTML = '';
 
             appState.elements.forEach(el => {
-                const isSelected = el.id === appState.selectedId;
+                const isSelected = !appState.isRunning && el.id === appState.selectedId;
                 const wrapper = document.createElement('div');
                 wrapper.className = `design-element p-1 rounded ${isSelected ? 'design-selected' : ''}`;
                 wrapper.onclick = (e) => {
                     e.stopPropagation();
-                    if (appState.isRunning && el.type === 'Button' && el.action) {
-                        showToast(el.action);
-                        logMessage(`[ONCLICK] ${el.id} -> Toast: "${el.action}"`, 'success');
-                    } else {
+                    if (appState.isRunning && el.type === 'Button') {
+                        showToast(el.action || `Clic en ${el.id}`);
+                        logMessage(`[ONCLICK] ${el.id} -> Toast`, 'success');
+                    } else if (!appState.isRunning) {
                         selectElement(el.id);
                     }
                 };
@@ -587,95 +464,38 @@
                 } else if (el.type === 'EditText') {
                     wrapper.innerHTML = `<input type="text" placeholder="${el.text}" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-700 bg-white outline-none focus:border-indigo-500">`;
                 } else if (el.type === 'Card') {
-                    wrapper.innerHTML = `
-                        <div class="bg-white p-3.5 rounded-xl shadow border border-gray-100">
-                            <h4 style="color:${el.color}" class="font-bold text-sm mb-1">${el.text}</h4>
-                            <p class="text-xs text-gray-500">Contenido de tarjeta Material Design 3.</p>
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="bg-white p-3.5 rounded-xl shadow border border-gray-100"><h4 style="color:${el.color}" class="font-bold text-sm mb-1">${el.text}</h4><p class="text-xs text-gray-500">Tarjeta Material Design 3.</p></div>`;
                 } else if (el.type === 'VideoView') {
-                    wrapper.innerHTML = `
-                        <div class="bg-black rounded-lg overflow-hidden shadow relative">
-                            <video id="vid-${el.id}" src="${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}" class="w-full h-36 object-cover" controls playsinline
-                                onplay="logMessage('[EVENT] ${el.id}.onPlay() iniciado', 'success')"
-                                onpause="logMessage('[EVENT] ${el.id}.onPause()', 'info')"
-                                onended="logMessage('[EVENT] ${el.id}.onCompletion()', 'success')">
-                            </video>
-                            <div class="bg-gray-900/90 text-[10px] text-gray-300 px-2 py-1 flex justify-between items-center">
-                                <span><i class="fa-solid fa-film text-red-400 mr-1"></i>${el.id}</span>
-                                <span class="text-green-400">MP4 Ready</span>
-                            </div>
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="bg-black rounded-lg overflow-hidden shadow relative"><video id="vid-${el.id}" src="${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}" class="w-full h-36 object-cover" controls playsinline></video><div class="bg-gray-900/90 text-[10px] text-gray-300 px-2 py-1 flex justify-between"><span><i class="fa-solid fa-film text-red-400 mr-1"></i>${el.id}</span><span class="text-green-400">VideoView</span></div></div>`;
                 } else if (el.type === 'LinearV') {
-                    wrapper.innerHTML = `
-                        <div class="border-2 border-dashed border-cyan-500/70 bg-cyan-50/50 rounded-lg p-2.5 flex flex-col gap-2">
-                            <span class="text-[10px] font-bold text-cyan-700 uppercase"><i class="fa-solid fa-grip-lines-vertical mr-1"></i>LinearLayout (Vertical) - ${el.text}</span>
-                            <div class="bg-white p-2 rounded border border-cyan-200 text-xs text-gray-600 text-center">Elemento Hijo 1</div>
-                            <div class="bg-white p-2 rounded border border-cyan-200 text-xs text-gray-600 text-center">Elemento Hijo 2</div>
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="border-2 border-dashed border-cyan-500/70 bg-cyan-50/50 rounded-lg p-2.5 flex flex-col gap-2"><span class="text-[10px] font-bold text-cyan-700 uppercase">LinearLayout (V) - ${el.text}</span><div class="bg-white p-2 rounded border border-cyan-200 text-xs text-gray-600 text-center">Hijo 1</div></div>`;
                 } else if (el.type === 'LinearH') {
-                    wrapper.innerHTML = `
-                        <div class="border-2 border-dashed border-teal-500/70 bg-teal-50/50 rounded-lg p-2.5 flex flex-col gap-1.5">
-                            <span class="text-[10px] font-bold text-teal-700 uppercase"><i class="fa-solid fa-grip-lines mr-1"></i>LinearLayout (Horizontal) - ${el.text}</span>
-                            <div class="flex flex-row gap-2">
-                                <div class="flex-1 bg-white p-2 rounded border border-teal-200 text-xs text-gray-600 text-center">Col 1</div>
-                                <div class="flex-1 bg-white p-2 rounded border border-teal-200 text-xs text-gray-600 text-center">Col 2</div>
-                            </div>
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="border-2 border-dashed border-teal-500/70 bg-teal-50/50 rounded-lg p-2.5 flex flex-col gap-1.5"><span class="text-[10px] font-bold text-teal-700 uppercase">LinearLayout (H) - ${el.text}</span><div class="flex gap-2"><div class="flex-1 bg-white p-2 rounded border border-teal-200 text-xs text-center">Col 1</div><div class="flex-1 bg-white p-2 rounded border border-teal-200 text-xs text-center">Col 2</div></div></div>`;
                 } else if (el.type === 'SliderH') {
-                    wrapper.innerHTML = `
-                        <div class="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm">
-                            <div class="flex justify-between text-[11px] text-gray-600 mb-1">
-                                <span class="font-medium">${el.text}</span>
-                                <span id="val-${el.id}" class="font-mono-code text-indigo-600 font-bold">${el.value}</span>
-                            </div>
-                            <input type="range" min="0" max="100" value="${el.value}" class="w-full accent-indigo-600 cursor-pointer"
-                                oninput="document.getElementById('val-${el.id}').innerText = this.value; updateElValueSilent('${el.id}', this.value);"
-                                onchange="logMessage('[EVENT] ${el.id}.onValueChange(' + this.value + ')', 'success')">
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm"><div class="flex justify-between text-[11px] text-gray-600 mb-1"><span class="font-medium">${el.text}</span><span id="val-${el.id}" class="font-mono-code text-indigo-600 font-bold">${el.value}</span></div><input type="range" min="0" max="100" value="${el.value}" class="w-full accent-indigo-600" oninput="document.getElementById('val-${el.id}').innerText = this.value; updateElValueSilent('${el.id}', this.value);"></div>`;
                 } else if (el.type === 'SliderV') {
-                    wrapper.innerHTML = `
-                        <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center">
-                            <span class="text-[11px] font-medium text-gray-600 mb-2">${el.text} (<span id="val-${el.id}" class="font-mono-code text-pink-600 font-bold">${el.value}</span>)</span>
-                            <div class="h-24 flex items-center justify-center">
-                                <input type="range" min="0" max="100" value="${el.value}" class="w-24 -rotate-90 accent-pink-600 cursor-pointer"
-                                    oninput="document.getElementById('val-${el.id}').innerText = this.value; updateElValueSilent('${el.id}', this.value);"
-                                    onchange="logMessage('[EVENT] ${el.id}.onValueChange(' + this.value + ')', 'success')">
-                            </div>
-                        </div>
-                    `;
+                    wrapper.innerHTML = `<div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm flex flex-col items-center"><span class="text-[11px] font-medium text-gray-600 mb-2">${el.text} (<span id="val-${el.id}" class="font-mono-code text-pink-600 font-bold">${el.value}</span>)</span><div class="h-24 flex items-center justify-center"><input type="range" min="0" max="100" value="${el.value}" class="w-24 -rotate-90 accent-pink-600" oninput="document.getElementById('val-${el.id}').innerText = this.value; updateElValueSilent('${el.id}', this.value);"></div></div>`;
                 }
                 canvas.appendChild(wrapper);
             });
 
-            // Renderizar árbol de vistas
-            const tree = document.getElementById('component-tree');
-            tree.innerHTML = appState.elements.map(el => `
+            document.getElementById('component-tree').innerHTML = appState.elements.map(el => `
                 <div onclick="selectElement('${el.id}')" class="flex items-center justify-between px-2 py-1 rounded cursor-pointer ${el.id === appState.selectedId ? 'bg-[#3574f0] text-white' : 'hover:bg-[#393b40] text-gray-300'}">
                     <span><i class="fa-solid fa-cube text-[10px] mr-1.5 opacity-70"></i>${el.type}</span>
                     <span class="text-[10px] opacity-60">${el.id}</span>
                 </div>
             `).join('');
 
-            // Actualizar panel de atributos
             const selectedEl = appState.elements.find(e => e.id === appState.selectedId);
-            const noSel = document.getElementById('no-selection');
-            const elProps = document.getElementById('element-props');
-            const btnDel = document.getElementById('btn-delete-el');
+            document.getElementById('no-selection').classList.toggle('hidden', !!selectedEl);
+            document.getElementById('element-props').classList.toggle('hidden', !selectedEl);
+            document.getElementById('btn-delete-el').classList.toggle('hidden', !selectedEl);
 
             if (selectedEl) {
-                noSel.classList.add('hidden');
-                elProps.classList.remove('hidden');
-                btnDel.classList.remove('hidden');
                 document.getElementById('selected-type-label').innerText = selectedEl.type;
                 document.getElementById('action-toast-group').classList.toggle('hidden', selectedEl.type !== 'Button');
                 document.getElementById('video-url-group').classList.toggle('hidden', selectedEl.type !== 'VideoView');
                 document.getElementById('slider-val-group').classList.toggle('hidden', selectedEl.type !== 'SliderH' && selectedEl.type !== 'SliderV');
-
                 if (updateInputs) {
                     document.getElementById('prop-id').value = selectedEl.id;
                     document.getElementById('prop-text').value = selectedEl.text;
@@ -684,196 +504,149 @@
                     document.getElementById('prop-video-url').value = selectedEl.videoUrl || '';
                     document.getElementById('prop-value').value = selectedEl.value || 50;
                 }
-            } else {
-                noSel.classList.remove('hidden');
-                elProps.classList.add('hidden');
-                btnDel.classList.add('hidden');
             }
 
-            // Actualizar código generado automáticamente
             generateXML();
             generateKotlin();
+            document.getElementById('manifest-editor').value = generateManifest();
         }
 
-        // Actualización silenciosa de slider sin re-renderizar todo el DOM
         function updateElValueSilent(id, val) {
             const el = appState.elements.find(e => e.id === id);
-            if (el) {
-                el.value = val;
-                generateXML();
-                generateKotlin();
-            }
+            if (el) { el.value = val; generateXML(); generateKotlin(); }
         }
 
-        // Generar código XML real de Android
         function generateXML() {
             const viewsXml = appState.elements.map(el => {
+                const t = escapeXml(el.text);
                 if (el.type === 'TextView') {
-                    return `    <TextView
-        android:id="@+id/${el.id}"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="${el.text}"
-        android:textColor="${el.color}"
-        android:textSize="18sp"
-        android:layout_marginBottom="12dp" />`;
+                    return `    <TextView\n        android:id="@+id/${el.id}"\n        android:layout_width="wrap_content"\n        android:layout_height="wrap_content"\n        android:text="${t}"\n        android:textColor="${el.color}"\n        android:textSize="18sp"\n        android:layout_marginBottom="12dp" />`;
                 } else if (el.type === 'Button') {
-                    return `    <Button
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="${el.text}"
-        android:backgroundTint="${el.color}"
-        android:layout_marginBottom="12dp" />`;
+                    return `    <Button\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:text="${t}"\n        android:backgroundTint="${el.color}"\n        android:layout_marginBottom="12dp" />`;
                 } else if (el.type === 'EditText') {
-                    return `    <EditText
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="${el.text}"
-        android:layout_marginBottom="12dp" />`;
+                    return `    <EditText\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:hint="${t}"\n        android:layout_marginBottom="12dp" />`;
                 } else if (el.type === 'VideoView') {
-                    return `    <VideoView
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_marginBottom="12dp" />`;
-                } else if (el.type === 'LinearV') {
-                    return `    <LinearLayout
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="8dp"
-        android:layout_marginBottom="12dp">
-        <!-- Agrega tus vistas hijas aquí -->
-    </LinearLayout>`;
-                } else if (el.type === 'LinearH') {
-                    return `    <LinearLayout
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp"
-        android:layout_marginBottom="12dp">
-        <!-- Agrega tus vistas hijas aquí -->
-    </LinearLayout>`;
+                    return `    <VideoView\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="200dp"\n        android:layout_marginBottom="12dp" />`;
+                } else if (el.type === 'LinearV' || el.type === 'LinearH') {
+                    const ori = el.type === 'LinearV' ? 'vertical' : 'horizontal';
+                    return `    <LinearLayout\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:orientation="${ori}"\n        android:padding="8dp"\n        android:layout_marginBottom="12dp">\n        <!-- Vistas hijas aquí -->\n    </LinearLayout>`;
                 } else if (el.type === 'SliderH' || el.type === 'SliderV') {
-                    const rotationAttr = el.type === 'SliderV' ? '\n        android:rotation="270"' : '';
-                    return `    <SeekBar
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:progress="${el.value}"${rotationAttr}
-        android:layout_marginBottom="12dp" />`;
+                    const rot = el.type === 'SliderV' ? '\n        android:rotation="270"' : '';
+                    return `    <SeekBar\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:max="100"\n        android:progress="${el.value}"${rot}\n        android:layout_marginBottom="12dp" />`;
                 } else {
-                    return `    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/${el.id}"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        app:cardCornerRadius="12dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:text="${el.text}" />
-    </com.google.android.material.card.MaterialCardView>`;
+                    return `    <com.google.android.material.card.MaterialCardView\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:layout_marginBottom="12dp"\n        app:cardCornerRadius="12dp">\n        <TextView\n            android:layout_width="wrap_content"\n            android:layout_height="wrap_content"\n            android:padding="16dp"\n            android:text="${t}" />\n    </com.google.android.material.card.MaterialCardView>`;
                 }
             }).join('\n\n');
 
-            const fullXml = `<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-${viewsXml}
-
-</LinearLayout>`;
-
+            const fullXml = `<?xml version="1.0" encoding="utf-8"?>\n<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:app="http://schemas.android.com/apk/res-auto"\n    android:layout_width="match_parent"\n    android:layout_height="match_parent">\n\n    <LinearLayout\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:orientation="vertical"\n        android:padding="16dp">\n\n${viewsXml}\n\n    </LinearLayout>\n</ScrollView>`;
             document.getElementById('xml-editor').value = fullXml;
+            return fullXml;
         }
 
-        // Generar código Kotlin real de Android
         function generateKotlin() {
+            const pkg = getSafePackage();
+            const imports = new Set([
+                'import android.os.Bundle',
+                'import androidx.appcompat.app.AppCompatActivity'
+            ]);
             const events = [];
 
             appState.elements.forEach(el => {
                 if (el.type === 'Button') {
-                    events.push(`        val ${el.id} = findViewById<Button>(R.id.${el.id})
-        ${el.id}.setOnClickListener {
-            Toast.makeText(this, "${el.action || 'Botón presionado'}", Toast.LENGTH_SHORT).show()
-        }`);
+                    imports.add('import android.widget.Button');
+                    imports.add('import android.widget.Toast');
+                    events.push(`        val ${el.id} = findViewById<Button>(R.id.${el.id})\n        ${el.id}.setOnClickListener {\n            Toast.makeText(this, "${escapeKt(el.action || 'Botón presionado')}", Toast.LENGTH_SHORT).show()\n        }`);
+                } else if (el.type === 'EditText') {
+                    imports.add('import android.widget.EditText');
+                    events.push(`        val ${el.id} = findViewById<EditText>(R.id.${el.id})`);
                 } else if (el.type === 'VideoView') {
-                    events.push(`        val ${el.id} = findViewById<VideoView>(R.id.${el.id})
-        ${el.id}.setVideoURI(android.net.Uri.parse("${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}"))
-        ${el.id}.setOnPreparedListener { mp ->
-            mp.isLooping = true
-            ${el.id}.start()
-        }`);
+                    imports.add('import android.net.Uri');
+                    imports.add('import android.widget.MediaController');
+                    imports.add('import android.widget.VideoView');
+                    events.push(`        val ${el.id} = findViewById<VideoView>(R.id.${el.id})\n        val controller_${el.id} = MediaController(this)\n        controller_${el.id}.setAnchorView(${el.id})\n        ${el.id}.setMediaController(controller_${el.id})\n        ${el.id}.setVideoURI(Uri.parse("${escapeKt(el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4')}"))\n        ${el.id}.setOnPreparedListener { mp ->\n            mp.isLooping = true\n            ${el.id}.start()\n        }`);
                 } else if (el.type === 'SliderH' || el.type === 'SliderV') {
-                    events.push(`        val ${el.id} = findViewById<SeekBar>(R.id.${el.id})
-        ${el.id}.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                // Evento real al mover el slider
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })`);
+                    imports.add('import android.widget.SeekBar');
+                    events.push(`        val ${el.id} = findViewById<SeekBar>(R.id.${el.id})\n        ${el.id}.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {\n            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {}\n            override fun onStartTrackingTouch(seekBar: SeekBar?) {}\n            override fun onStopTrackingTouch(seekBar: SeekBar?) {}\n        })`);
                 }
             });
 
-            const ktCode = `package com.ejemplo.${appState.appName.toLowerCase().replace(/\s+/g, '')}
-
-import android.os.Bundle
-import android.widget.Button
-import android.widget.SeekBar
-import android.widget.Toast
-import android.widget.VideoView
-import androidx.appcompat.app.AppCompatActivity
-
-class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        title = "${appState.appName}"
-
-${events.join('\n\n') || '        // Agrega componentes interactivos para generar eventos reales'}
-    }
-}`;
+            const ktCode = `package ${pkg}\n\n${Array.from(imports).sort().join('\n')}\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n        title = "${escapeKt(appState.appName)}"\n\n${events.join('\n\n') || '        // Agrega componentes interactivos'}\n    }\n}\n`;
             document.getElementById('kotlin-editor').value = ktCode;
+            return ktCode;
         }
 
-        // Simular compilación y ejecución
+        function generateManifest() {
+            return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n\n    <application\n        android:allowBackup="true"\n        android:label="@string/app_name"\n        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"\n        android:usesCleartextTraffic="true">\n        <activity\n            android:name=".MainActivity"\n            android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
+        }
+
         function runApp() {
             switchCenterMode('design');
             appState.isRunning = true;
             appState.selectedId = null;
+            document.getElementById('btn-run').classList.add('hidden');
+            document.getElementById('btn-stop').classList.remove('hidden');
+            document.getElementById('btn-stop').classList.add('flex');
             renderAll();
-            logMessage('Gradle build started...', 'info');
-            setTimeout(() => {
-                logMessage(`BUILD SUCCESSFUL in 1s. Lanzando "${appState.appName}" en Pixel 8...`, 'success');
-                showToast(`¡App "${appState.appName}" ejecutándose! Prueba los botones.`);
-            }, 600);
+            logMessage('Simulando app en dispositivo virtual...', 'success');
+            showToast(`"${appState.appName}" en ejecución`);
         }
 
-        // Exportar código Kotlin + XML
-        function exportCode() {
-            generateXML();
-            generateKotlin();
-            const content = `=== MainActivity.kt ===\n${document.getElementById('kotlin-editor').value}\n\n=== activity_main.xml ===\n${document.getElementById('xml-editor').value}`;
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        function stopApp() {
+            appState.isRunning = false;
+            document.getElementById('btn-stop').classList.add('hidden');
+            document.getElementById('btn-stop').classList.remove('flex');
+            document.getElementById('btn-run').classList.remove('hidden');
+            renderAll();
+            logMessage('Simulación detenida. Modo edición activo.', 'info');
+        }
+
+        function triggerBlobDownload(blob, filename) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
+            a.style.display = 'none';
             a.href = url;
-            a.download = `${appState.appName}_AndroidCode.txt`;
+            a.download = filename;
+            document.body.appendChild(a);
             a.click();
-            logMessage(`Código exportado como ${appState.appName}_AndroidCode.txt`, 'success');
-            showToast('Código exportado correctamente');
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 2000);
+        }
+
+        function downloadSingleFile(filename, content, mime) {
+            const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+            triggerBlobDownload(blob, filename);
+            logMessage(`Descargado ${filename}`, 'success');
+            showToast(`Descargado: ${filename}`);
+        }
+
+        async function exportProjectZip() {
+            if (typeof JSZip === 'undefined') {
+                downloadSingleFile(`${appState.appName}_AndroidCode.txt`, `=== MainActivity.kt ===\n${generateKotlin()}\n\n=== activity_main.xml ===\n${generateXML()}\n\n=== AndroidManifest.xml ===\n${generateManifest()}`, 'text/plain');
+                return;
+            }
+            const pkg = getSafePackage();
+            const pkgPath = pkg.replace(/\./g, '/');
+            const xml = generateXML();
+            const kt = generateKotlin();
+            const manifest = generateManifest();
+            const safeApp = (appState.appName || 'MiPrimeraApp').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const zip = new JSZip();
+            zip.file('settings.gradle', `rootProject.name = "${escapeKt(appState.appName)}"\ninclude ':app'\n`);
+            zip.file('build.gradle', `buildscript {\n    repositories { google(); mavenCentral() }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.5.0'\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'\n    }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`);
+            zip.file('app/build.gradle', `plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\n\nandroid {\n    namespace '${pkg}'\n    compileSdk 34\n    defaultConfig {\n        applicationId "${pkg}"\n        minSdk 24\n        targetSdk 34\n        versionCode 1\n        versionName "1.0"\n    }\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = '17' }\n}\n\ndependencies {\n    implementation 'androidx.core:core-ktx:1.13.1'\n    implementation 'androidx.appcompat:appcompat:1.7.0'\n    implementation 'com.google.android.material:material:1.12.0'\n}\n`);
+            zip.file('app/src/main/AndroidManifest.xml', manifest);
+            zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, kt);
+            zip.file('app/src/main/res/layout/activity_main.xml', xml);
+            zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n</resources>\n`);
+            zip.file('app/src/main/res/values/colors.xml', `<resources>\n    <color name="primary">${appState.primaryColor}</color>\n</resources>\n`);
+
+            const blob = await zip.generateAsync({ type: 'blob' });
+            triggerBlobDownload(blob, `${safeApp}-AndroidStudio.zip`);
+            logMessage(`Proyecto Android Studio exportado: ${safeApp}-AndroidStudio.zip`, 'success');
+            showToast('¡Proyecto .ZIP descargado!');
         }
     </script>
 </body>
