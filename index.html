@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Pro v6)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v7)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -38,7 +38,7 @@
     <header class="h-12 bg-[#2b2d30] border-b border-[#393b40] flex items-center justify-between px-3 shrink-0 gap-2">
         <div class="flex items-center space-x-2 min-w-0">
             <i class="fa-brands fa-android text-[#3ddc84] text-xl shrink-0"></i>
-            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v6</span></span>
+            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v7</span></span>
             <div class="hidden md:flex items-center space-x-1.5 text-xs bg-[#1e1f22] px-2 py-1 rounded border border-[#393b40]">
                 <i class="fa-solid fa-folder text-blue-400"></i>
                 <span class="text-gray-300" id="header-app-name">MiPrimeraApp</span>
@@ -298,15 +298,39 @@
                 </div>
             </div>
 
-            <!-- VISTAS DE CÓDIGO -->
+            <!-- VISTAS DE CÓDIGO EDITABLES -->
             <div id="view-xml" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
-                <textarea id="xml-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
+                <div class="bg-[#2b2d30] border-b border-[#393b40] px-3 py-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                    <button type="button" onclick="xmlRemovePadding()" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white">
+                        <i class="fa-solid fa-maximize mr-1"></i>Quitar padding / Fullscreen
+                    </button>
+                    <label class="flex items-center gap-1 text-gray-300">
+                        <span>Color:</span>
+                        <input type="color" id="xml-color-picker" value="#000000" class="w-6 h-5 bg-transparent border-0 cursor-pointer">
+                    </label>
+                    <button type="button" onclick="xmlApplyColor(document.getElementById('xml-color-picker').value)" class="px-2 py-1 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white">Aplicar</button>
+                    <button type="button" onclick="xmlApplyColor('@android:color/transparent')" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-cyan-300">transparent</button>
+                    <button type="button" onclick="xmlApplyColor('none')" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-amber-300">none</button>
+                    <button type="button" onclick="xmlClearColors()" class="px-2 py-1 rounded bg-red-900/70 hover:bg-red-800 text-red-200">Borrar colores</button>
+                    <button type="button" onclick="syncXmlToState()" class="ml-auto px-2 py-1 rounded bg-[#57965c] hover:bg-[#49824e] text-white">
+                        <i class="fa-solid fa-check mr-1"></i>Aplicar XML
+                    </button>
+                </div>
+                <textarea id="xml-editor" oninput="onManualXmlInput(this.value)" class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
             </div>
             <div id="view-kotlin" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
-                <textarea id="kotlin-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
+                <div class="bg-[#2b2d30] border-b border-[#393b40] px-3 py-1.5 flex items-center justify-between text-[11px]">
+                    <span class="text-gray-300 font-mono-code">MainActivity.kt (editable)</span>
+                    <button type="button" onclick="resetGeneratedCode('kotlin')" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white">Regenerar desde UI</button>
+                </div>
+                <textarea id="kotlin-editor" oninput="onManualCodeInput('kotlin', this.value)" class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
             </div>
             <div id="view-manifest" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
-                <textarea id="manifest-editor" readonly class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
+                <div class="bg-[#2b2d30] border-b border-[#393b40] px-3 py-1.5 flex items-center justify-between text-[11px]">
+                    <span class="text-gray-300 font-mono-code">AndroidManifest.xml (editable)</span>
+                    <button type="button" onclick="resetGeneratedCode('manifest')" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white">Regenerar desde UI</button>
+                </div>
+                <textarea id="manifest-editor" oninput="onManualCodeInput('manifest', this.value)" class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
             </div>
 
             <!-- LOGCAT -->
@@ -436,7 +460,41 @@
                     </div>
                     <div>
                         <label class="block text-gray-400 mb-1">Color de Texto / Fondo</label>
-                        <input type="color" id="prop-color" oninput="updateSelectedProp('color', this.value)" class="w-full h-8 bg-transparent border border-[#393b40] rounded cursor-pointer">
+                        <div class="flex items-center gap-1.5">
+                            <input type="color" id="prop-color" oninput="updateSelectedProp('color', this.value)" class="h-8 flex-1 bg-transparent border border-[#393b40] rounded cursor-pointer">
+                            <button type="button" onclick="updateSelectedProp('color', 'transparent')" class="px-2 py-1.5 rounded bg-[#393b40] text-[10px] text-cyan-300">transparent</button>
+                            <button type="button" onclick="updateSelectedProp('color', 'none')" class="px-2 py-1.5 rounded bg-[#393b40] text-[10px] text-amber-300">none</button>
+                        </div>
+                    </div>
+
+                    <!-- EVENTO JAVA -> OPERADOR JAVA -->
+                    <div class="border-t border-[#393b40] pt-3 space-y-2 bg-[#1e1f22] p-2.5 rounded border border-blue-800/50">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-sky-400 uppercase">Evento Java</span>
+                            <button type="button" onclick="toggleJavaOperatorBox()" class="px-2 py-0.5 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white text-[10px] font-semibold">
+                                <i class="fa-solid fa-code mr-1"></i>Generar operador Java
+                            </button>
+                        </div>
+                        <div id="java-operator-box" class="space-y-2">
+                            <div class="flex gap-1">
+                                <select id="java-event-kind" class="flex-1 bg-[#2b2d30] border border-[#393b40] rounded px-1.5 py-1 text-[10px] text-white outline-none">
+                                    <option value="operator">Operador Java (evento dentro de evento)</option>
+                                    <option value="click">onClickListener</option>
+                                    <option value="fullscreen">Fullscreen sin padding</option>
+                                    <option value="bridge">Puente AndroidVideoView</option>
+                                </select>
+                                <input type="text" id="java-event-name" value="onEventoJava" class="w-24 bg-[#2b2d30] border border-[#393b40] rounded px-1.5 py-1 text-[10px] text-white outline-none">
+                            </div>
+                            <textarea id="java-paste-input" rows="4" placeholder="Pegá aquí tu código Java para envolver dentro del operador..."
+                                class="w-full bg-[#2b2d30] border border-[#393b40] rounded p-1.5 text-[10px] font-mono-code text-emerald-300 outline-none"></textarea>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="buildJavaOperatorSnippet()" class="px-2 py-1 rounded bg-[#57965c] hover:bg-[#49824e] text-white text-[10px] font-medium">Crear bloque</button>
+                                <button type="button" onclick="clearJavaOperatorInputs()" class="px-2 py-1 rounded bg-red-900/70 hover:bg-red-800 text-red-200 text-[10px]">Borrar</button>
+                                <button type="button" onclick="injectJavaOperatorToMain()" class="px-2 py-1 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white text-[10px]">Inyectar en .kt</button>
+                            </div>
+                            <textarea id="java-operator-output" rows="5" placeholder="Aquí aparece el operador Java generado..."
+                                class="w-full bg-[#111317] border border-[#393b40] rounded p-1.5 text-[10px] font-mono-code text-sky-300 outline-none"></textarea>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -937,6 +995,129 @@
             generateXML(); generateKotlin(); document.getElementById('manifest-editor').value = generateManifest();
         }
 
+        let customXmlOverride = null;
+        let customKotlinOverride = null;
+        let customManifestOverride = null;
+
+        function onManualXmlInput(val) {
+            customXmlOverride = val;
+        }
+        function onManualCodeInput(kind, val) {
+            if (kind === 'kotlin') customKotlinOverride = val;
+            if (kind === 'manifest') customManifestOverride = val;
+        }
+        function resetGeneratedCode(kind) {
+            if (kind === 'kotlin') { customKotlinOverride = null; generateKotlin(); }
+            if (kind === 'manifest') { customManifestOverride = null; document.getElementById('manifest-editor').value = generateManifest(); }
+            showToast('Código regenerado desde el diseñador');
+        }
+        function xmlRemovePadding() {
+            const ta = document.getElementById('xml-editor');
+            const updated = (ta.value || generateXML())
+                .replace(/android:padding="[^"]*"/g, 'android:padding="0dp"')
+                .replace(/<ScrollView[^>]*>/g, '<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root_container" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">')
+                .replace(/<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp">/g, '<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">')
+                .replace(/<\/LinearLayout>\s*<\/ScrollView>/g, '</FrameLayout>');
+            customXmlOverride = updated;
+            ta.value = updated;
+            appState.showHeader = false;
+            renderAll(false);
+            showToast('Padding quitado / Pantalla completa');
+        }
+        function xmlApplyColor(colorVal) {
+            const ta = document.getElementById('xml-editor');
+            let xml = ta.value || generateXML();
+            if (/android:background="[^"]*"/.test(xml)) {
+                xml = xml.replace(/android:background="[^"]*"/, `android:background="${colorVal}"`);
+            } else {
+                xml = xml.replace(/<(FrameLayout|ScrollView|LinearLayout)([^>]*)>/, `<$1$2 android:background="${colorVal}">`);
+            }
+            customXmlOverride = xml;
+            ta.value = xml;
+            const canvas = document.getElementById('screen-canvas');
+            if (canvas) canvas.style.backgroundColor = (colorVal === '@android:color/transparent' || colorVal === 'none') ? 'transparent' : colorVal;
+            showToast(`Color XML: ${colorVal}`);
+        }
+        function xmlClearColors() {
+            const ta = document.getElementById('xml-editor');
+            const xml = (ta.value || generateXML()).replace(/\s*android:(background|backgroundTint|textColor)="[^"]*"/g, '');
+            customXmlOverride = xml;
+            ta.value = xml;
+            const canvas = document.getElementById('screen-canvas');
+            if (canvas) canvas.style.backgroundColor = 'transparent';
+            showToast('Colores borrados del XML');
+        }
+        function syncXmlToState() {
+            const ta = document.getElementById('xml-editor');
+            customXmlOverride = ta.value;
+            logMessage('XML manual aplicado para exportación APK.', 'success');
+            showToast('XML aplicado');
+        }
+        function toggleJavaOperatorBox() {
+            const box = document.getElementById('java-operator-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) buildJavaOperatorSnippet();
+        }
+        function buildJavaOperatorSnippet() {
+            const sel = appState.elements.find(e => e.id === appState.selectedId);
+            const targetId = sel ? sel.id : 'view_1';
+            const kind = document.getElementById('java-event-kind')?.value || 'operator';
+            const evName = (document.getElementById('java-event-name')?.value || 'onEventoJava').replace(/[^a-zA-Z0-9_]/g, '') || 'onEventoJava';
+            const pasted = (document.getElementById('java-paste-input')?.value || '').trim() || '// Código Java pegado aquí';
+            const indented = pasted.split(/\r?\n/).map(l => '        ' + l).join('\n');
+
+            let code = '';
+            if (kind === 'click') {
+                code = `findViewById(R.id.${targetId}).setOnClickListener(v -> {
+    // Evento: ${evName}
+${indented}
+});`;
+            } else if (kind === 'fullscreen') {
+                code = `public void ${evName}(View root) {
+    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    if (root != null) root.setPadding(0, 0, 0, 0);
+${indented}
+}`;
+            } else if (kind === 'bridge') {
+                code = `webView.addJavascriptInterface(new Object() {
+    @android.webkit.JavascriptInterface
+    public void ${evName}(String url) {
+        runOnUiThread(() -> {
+${indented}
+        });
+    }
+}, "AndroidVideoView");`;
+            } else {
+                code = `// Operador Java DNPlus (evento dentro de evento)
+public void ${evName}(Object data) {
+    runOnUiThread(() -> {
+${indented}
+    });
+}`;
+            }
+            const out = document.getElementById('java-operator-output');
+            if (out) out.value = code;
+            return code;
+        }
+        function clearJavaOperatorInputs() {
+            const p = document.getElementById('java-paste-input');
+            const o = document.getElementById('java-operator-output');
+            if (p) p.value = '';
+            if (o) o.value = '';
+            showToast('Operador Java borrado');
+        }
+        function injectJavaOperatorToMain() {
+            const code = (document.getElementById('java-operator-output')?.value || buildJavaOperatorSnippet()).trim();
+            const ktEditor = document.getElementById('kotlin-editor');
+            const base = customKotlinOverride || ktEditor.value || generateKotlin();
+            customKotlinOverride = `${base}
+
+/* ${code} */
+`;
+            ktEditor.value = customKotlinOverride;
+            showToast('Operador Java agregado a MainActivity.kt');
+        }
+
         function generateXML() {
             const views = appState.elements.map(el => {
                 normalizeElementLayout(el);
@@ -953,6 +1134,7 @@
                 if (el.type === 'SliderH' || el.type === 'SliderV') return `    <SeekBar android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:max="100" android:progress="${el.value}" />`;
                 return `    <LinearLayout android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:orientation="${el.type === 'LinearH' ? 'horizontal' : 'vertical'}" />`;
             }).join('\n\n');
+            if (customXmlOverride !== null) { document.getElementById('xml-editor').value = customXmlOverride; return customXmlOverride; }
             const xml = `<?xml version="1.0" encoding="utf-8"?>\n<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">\n    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">\n${views}\n    </LinearLayout>\n</ScrollView>`;
             document.getElementById('xml-editor').value = xml;
             return xml;
@@ -977,12 +1159,14 @@
                 }
             });
             const noHdr = !appState.showHeader ? '        supportActionBar?.hide()\n' : '';
+            if (customKotlinOverride !== null) { document.getElementById('kotlin-editor').value = customKotlinOverride; return customKotlinOverride; }
             const kt = `package ${pkg}\n\n${[...imports].sort().join('\n')}\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n${noHdr}${body.join('\n')}\n    }\n}\n`;
             document.getElementById('kotlin-editor').value = kt;
             return kt;
         }
 
         function generateManifest() {
+            if (customManifestOverride !== null) return customManifestOverride;
             return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:usesCleartextTraffic="true">\n        <activity android:name=".MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
         }
 
