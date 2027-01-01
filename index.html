@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Real Export)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v2)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -110,6 +110,10 @@
                             <i class="fa-solid fa-video text-red-400 w-4 text-center"></i>
                             <div><div class="text-xs text-white font-medium">VideoView</div><div class="text-[10px] text-gray-400">Reproductor MP4/HLS</div></div>
                         </button>
+                        <button onclick="addComponent('WebView')" class="flex items-center space-x-2.5 p-2 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-left transition">
+                            <i class="fa-solid fa-globe text-indigo-400 w-4 text-center"></i>
+                            <div><div class="text-xs text-white font-medium">WebView</div><div class="text-[10px] text-gray-400">HTML local o URL</div></div>
+                        </button>
                     </div>
                 </div>
 
@@ -141,6 +145,7 @@
                 </div>
             </div>
 
+            <!-- PESTAÑA PROYECTO: ARCHIVOS + ASSETS/HTML + LIBRERÍAS + SHA-1 -->
             <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-2">
                 <div class="flex items-center space-x-1.5 text-gray-300 font-medium">
                     <i class="fa-solid fa-folder-open text-blue-400"></i><span>app/src/main</span>
@@ -168,6 +173,40 @@
                     <button onclick="downloadSingleFile('AndroidManifest.xml', generateManifest(), 'application/xml')" class="w-full text-left px-2 py-1.5 rounded bg-[#1e1f22] hover:bg-[#393b40] border border-[#393b40] text-amber-300">
                         <i class="fa-solid fa-download mr-1.5"></i>AndroidManifest.xml
                     </button>
+                </div>
+
+                <!-- ASSETS & HTML -->
+                <div class="border-t border-[#393b40] pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Assets &amp; HTML</div>
+                    <input type="file" id="asset-file-input" multiple accept=".html,.htm,.css,.js,.json,.m3u,.m3u8,.png,.jpg,.jpeg,.webp,.mp3,.mp4,.txt,.xml"
+                        onchange="handleAssetUpload(event)" class="w-full text-[10px] text-gray-300 bg-[#1e1f22] border border-[#393b40] rounded p-1">
+                    <div id="assets-list" class="space-y-1 text-[10px] text-gray-300"></div>
+                </div>
+
+                <!-- LIBRERÍAS GRADLE -->
+                <div class="border-t border-[#393b40] pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">Librerías (Gradle)</div>
+                    <div class="flex gap-1">
+                        <input type="text" id="lib-input" placeholder="androidx.media3:media3-exoplayer:1.11.2"
+                            class="flex-1 bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-[10px] text-white outline-none focus:border-[#3574f0]">
+                        <button type="button" onclick="addLibrary()" class="px-2.5 py-1 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white text-[10px] font-bold">+</button>
+                    </div>
+                    <div id="libs-list" class="space-y-1 text-[10px] text-cyan-300"></div>
+                </div>
+
+                <!-- SHA-1 -->
+                <div class="border-t border-[#393b40] pt-3 space-y-2">
+                    <div class="text-[11px] font-bold text-gray-400 uppercase">SHA-1 (Keystore / Firma)</div>
+                    <input type="text" id="sha1-seed" placeholder="Alias o texto (ej: dnplus_release)"
+                        class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-[10px] text-white outline-none focus:border-[#3574f0]">
+                    <input type="file" id="sha1-file-input" onchange="generateSha1FromFile(event)"
+                        class="w-full text-[10px] text-gray-300 bg-[#1e1f22] border border-[#393b40] rounded p-1">
+                    <div class="flex gap-1">
+                        <button type="button" onclick="generateSha1FromText()" class="flex-1 py-1 rounded bg-[#57965c] hover:bg-[#49824e] text-white text-[10px]">Generar</button>
+                        <button type="button" onclick="copySha1()" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white text-[10px]">Copiar</button>
+                        <button type="button" onclick="saveSha1ToApp()" class="px-2 py-1 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white text-[10px]">Guardar</button>
+                    </div>
+                    <div id="sha1-output" class="font-mono-code text-[10px] break-all bg-[#1e1f22] border border-[#393b40] rounded p-1.5 text-amber-300">Sin SHA-1 generado</div>
                 </div>
             </div>
         </aside>
@@ -226,7 +265,7 @@
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Android Studio Builder Pro listo.</div>
+                    <div class="text-green-400">[INFO] Android Studio Builder Pro v2 listo (Assets + HTML + Librerías + SHA-1).</div>
                     <div class="text-gray-400">[SYSTEM] Exporta el proyecto completo en .ZIP listo para Android Studio.</div>
                 </div>
             </div>
@@ -284,6 +323,10 @@
                         <label class="block text-gray-400 mb-1">URL del Video (MP4 / M3U8)</label>
                         <input type="text" id="prop-video-url" oninput="updateSelectedProp('videoUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
                     </div>
+                    <div id="web-url-group" class="hidden">
+                        <label class="block text-gray-400 mb-1">URL o Asset HTML (ej: file:///android_asset/index.html)</label>
+                        <input type="text" id="prop-web-url" oninput="updateSelectedProp('webUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none focus:border-[#3574f0]">
+                    </div>
                     <div id="slider-val-group" class="hidden">
                         <label class="block text-gray-400 mb-1">Valor Inicial (0 - 100)</label>
                         <input type="number" min="0" max="100" id="prop-value" oninput="updateSelectedProp('value', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none focus:border-[#3574f0]">
@@ -308,6 +351,9 @@
             primaryColor: '#4f46e5',
             isRunning: false,
             selectedId: null,
+            assets: [],     // [{ name, isText, text, dataUrl }]
+            libraries: [],  // ['androidx.media3:media3-exoplayer:1.11.2']
+            sha1: '',
             elements: [
                 { id: 'tvBienvenida', type: 'TextView', text: '¡Hola desde Android!', color: '#1f2937', action: '' },
                 { id: 'etNombre', type: 'EditText', text: 'Escribe tu nombre...', color: '#4b5563', action: '' },
@@ -315,6 +361,7 @@
             ]
         };
         let idCounter = 1;
+        let currentSha1 = '';
 
         function sanitizeId(raw) {
             const clean = String(raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
@@ -333,7 +380,10 @@
             return parts.length >= 2 ? parts.join('.') : `com.dnplus.${(appState.appName || 'miapp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'miapp'}`;
         }
 
-        window.onload = () => renderAll();
+        window.onload = () => {
+            renderAll();
+            renderAssetsAndLibs();
+        };
 
         function logMessage(msg, type = 'info') {
             const consoleEl = document.getElementById('logcat-console');
@@ -387,9 +437,11 @@
             idCounter++;
             const defaultTexts = {
                 TextView: 'Nuevo Texto', Button: 'Nuevo Botón', EditText: 'Campo de texto',
-                Card: 'Título de Tarjeta', VideoView: 'videoView1', LinearV: 'Linear Vertical',
-                LinearH: 'Linear Horizontal', SliderH: 'Slider H', SliderV: 'Slider V'
+                Card: 'Título de Tarjeta', VideoView: 'videoView1', WebView: 'webView1',
+                LinearV: 'Linear Vertical', LinearH: 'Linear Horizontal',
+                SliderH: 'Slider H', SliderV: 'Slider V'
             };
+            const firstHtml = appState.assets.find(a => /\.html?$/i.test(a.name));
             const newEl = {
                 id: sanitizeId(`${type.toLowerCase()}_${idCounter}`),
                 type,
@@ -397,6 +449,7 @@
                 color: type === 'Button' ? appState.primaryColor : '#1f2937',
                 action: type === 'Button' ? `Clic en ${type}_${idCounter}` : '',
                 videoUrl: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : '',
+                webUrl: type === 'WebView' ? (firstHtml ? `file:///android_asset/${firstHtml.name}` : 'file:///android_asset/index.html') : '',
                 value: (type === 'SliderH' || type === 'SliderV') ? 50 : 0
             };
             appState.elements.push(newEl);
@@ -434,6 +487,114 @@
             renderAll(false);
         }
 
+        // ASSETS, LIBRERÍAS Y SHA-1
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleAssetUpload(event) {
+            const files = [...(event.target.files || [])];
+            for (const file of files) {
+                const isText = /\.(html?|css|js|json|m3u|m3u8|txt|xml)$/i.test(file.name);
+                const text = isText ? await file.text() : '';
+                const dataUrl = await readFileAsDataUrl(file);
+                const idx = appState.assets.findIndex(a => a.name === file.name);
+                const item = { name: file.name, isText, text, dataUrl };
+                if (idx >= 0) appState.assets[idx] = item;
+                else appState.assets.push(item);
+                logMessage(`Asset cargado: app/src/main/assets/${file.name}`, 'success');
+            }
+            renderAssetsAndLibs();
+            event.target.value = '';
+        }
+
+        function removeAsset(name) {
+            appState.assets = appState.assets.filter(a => a.name !== name);
+            renderAssetsAndLibs();
+        }
+
+        function addLibrary() {
+            const input = document.getElementById('lib-input');
+            const dep = (input.value || '').trim();
+            if (!dep) return;
+            if (!appState.libraries.includes(dep)) {
+                appState.libraries.push(dep);
+                logMessage(`Librería agregada: ${dep}`, 'info');
+            }
+            input.value = '';
+            renderAssetsAndLibs();
+        }
+
+        function removeLibrary(dep) {
+            appState.libraries = appState.libraries.filter(x => x !== dep);
+            renderAssetsAndLibs();
+        }
+
+        async function digestSha1Buffer(buffer) {
+            const hashBuffer = await crypto.subtle.digest('SHA-1', buffer);
+            const bytes = [...new Uint8Array(hashBuffer)];
+            return bytes.map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':');
+        }
+
+        async function generateSha1FromText() {
+            const seed = (document.getElementById('sha1-seed').value || appState.packageName || 'dnplus').trim();
+            const enc = new TextEncoder().encode(seed);
+            currentSha1 = await digestSha1Buffer(enc);
+            document.getElementById('sha1-output').innerText = currentSha1;
+            logMessage(`SHA-1 generado: ${currentSha1}`, 'success');
+        }
+
+        async function generateSha1FromFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const buf = await file.arrayBuffer();
+            currentSha1 = await digestSha1Buffer(buf);
+            document.getElementById('sha1-output').innerText = currentSha1;
+            logMessage(`SHA-1 de archivo (${file.name}): ${currentSha1}`, 'success');
+        }
+
+        async function copySha1() {
+            const val = currentSha1 || appState.sha1;
+            if (!val) return showToast('Primero generá un SHA-1');
+            try {
+                await navigator.clipboard.writeText(val);
+                showToast('SHA-1 copiado');
+            } catch {
+                showToast('No se pudo copiar');
+            }
+        }
+
+        function saveSha1ToApp() {
+            const val = currentSha1 || document.getElementById('sha1-output').innerText.trim();
+            if (!val || val === 'Sin SHA-1 generado') return showToast('Generá un SHA-1 primero');
+            appState.sha1 = val;
+            renderAssetsAndLibs();
+            logMessage('SHA-1 guardado dentro de la app (strings.xml)', 'success');
+            showToast('SHA-1 guardado en la app');
+        }
+
+        function renderAssetsAndLibs() {
+            const aEl = document.getElementById('assets-list');
+            const lEl = document.getElementById('libs-list');
+            if (aEl) {
+                aEl.innerHTML = appState.assets.map(a =>
+                    `<div class="flex justify-between items-center bg-[#1e1f22] px-2 py-1 rounded border border-[#393b40]"><span class="truncate" title="${escapeXml(a.name)}">${escapeXml(a.name)}</span><div class="flex items-center gap-1.5 ml-1"><span class="text-green-400">assets/</span><button type="button" onclick="removeAsset('${escapeKt(a.name)}')" class="text-red-400 hover:text-red-300">x</button></div></div>`
+                ).join('');
+            }
+            if (lEl) {
+                lEl.innerHTML = appState.libraries.map(dep =>
+                    `<div class="flex justify-between items-center bg-[#1e1f22] px-2 py-1 rounded border border-[#393b40]"><span class="truncate" title="${escapeXml(dep)}">${escapeXml(dep)}</span><button type="button" onclick="removeLibrary('${escapeKt(dep)}')" class="text-red-400 hover:text-red-300 ml-1">x</button></div>`
+                ).join('');
+            }
+            const out = document.getElementById('sha1-output');
+            if (out && appState.sha1) out.innerText = appState.sha1;
+        }
+
         function renderAll(updateInputs = true) {
             document.getElementById('app-title-display').innerText = appState.appName;
             document.getElementById('header-app-name').innerText = appState.appName;
@@ -467,6 +628,8 @@
                     wrapper.innerHTML = `<div class="bg-white p-3.5 rounded-xl shadow border border-gray-100"><h4 style="color:${el.color}" class="font-bold text-sm mb-1">${el.text}</h4><p class="text-xs text-gray-500">Tarjeta Material Design 3.</p></div>`;
                 } else if (el.type === 'VideoView') {
                     wrapper.innerHTML = `<div class="bg-black rounded-lg overflow-hidden shadow relative"><video id="vid-${el.id}" src="${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}" class="w-full h-36 object-cover" controls playsinline></video><div class="bg-gray-900/90 text-[10px] text-gray-300 px-2 py-1 flex justify-between"><span><i class="fa-solid fa-film text-red-400 mr-1"></i>${el.id}</span><span class="text-green-400">VideoView</span></div></div>`;
+                } else if (el.type === 'WebView') {
+                    wrapper.innerHTML = `<div class="bg-white border border-indigo-200 rounded-lg p-3 shadow-sm"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-700 mb-1"><span><i class="fa-solid fa-globe mr-1"></i>WebView (${el.id})</span><span class="text-green-600">JS ON</span></div><div class="text-[10px] text-gray-500 truncate">${escapeXml(el.webUrl || 'file:///android_asset/index.html')}</div></div>`;
                 } else if (el.type === 'LinearV') {
                     wrapper.innerHTML = `<div class="border-2 border-dashed border-cyan-500/70 bg-cyan-50/50 rounded-lg p-2.5 flex flex-col gap-2"><span class="text-[10px] font-bold text-cyan-700 uppercase">LinearLayout (V) - ${el.text}</span><div class="bg-white p-2 rounded border border-cyan-200 text-xs text-gray-600 text-center">Hijo 1</div></div>`;
                 } else if (el.type === 'LinearH') {
@@ -495,6 +658,7 @@
                 document.getElementById('selected-type-label').innerText = selectedEl.type;
                 document.getElementById('action-toast-group').classList.toggle('hidden', selectedEl.type !== 'Button');
                 document.getElementById('video-url-group').classList.toggle('hidden', selectedEl.type !== 'VideoView');
+                document.getElementById('web-url-group').classList.toggle('hidden', selectedEl.type !== 'WebView');
                 document.getElementById('slider-val-group').classList.toggle('hidden', selectedEl.type !== 'SliderH' && selectedEl.type !== 'SliderV');
                 if (updateInputs) {
                     document.getElementById('prop-id').value = selectedEl.id;
@@ -502,6 +666,7 @@
                     document.getElementById('prop-color').value = selectedEl.color;
                     document.getElementById('prop-action').value = selectedEl.action || '';
                     document.getElementById('prop-video-url').value = selectedEl.videoUrl || '';
+                    document.getElementById('prop-web-url').value = selectedEl.webUrl || '';
                     document.getElementById('prop-value').value = selectedEl.value || 50;
                 }
             }
@@ -527,6 +692,8 @@
                     return `    <EditText\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:hint="${t}"\n        android:layout_marginBottom="12dp" />`;
                 } else if (el.type === 'VideoView') {
                     return `    <VideoView\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="200dp"\n        android:layout_marginBottom="12dp" />`;
+                } else if (el.type === 'WebView') {
+                    return `    <WebView\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="320dp"\n        android:layout_marginBottom="12dp" />`;
                 } else if (el.type === 'LinearV' || el.type === 'LinearH') {
                     const ori = el.type === 'LinearV' ? 'vertical' : 'horizontal';
                     return `    <LinearLayout\n        android:id="@+id/${el.id}"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:orientation="${ori}"\n        android:padding="8dp"\n        android:layout_marginBottom="12dp">\n        <!-- Vistas hijas aquí -->\n    </LinearLayout>`;
@@ -564,6 +731,10 @@
                     imports.add('import android.widget.MediaController');
                     imports.add('import android.widget.VideoView');
                     events.push(`        val ${el.id} = findViewById<VideoView>(R.id.${el.id})\n        val controller_${el.id} = MediaController(this)\n        controller_${el.id}.setAnchorView(${el.id})\n        ${el.id}.setMediaController(controller_${el.id})\n        ${el.id}.setVideoURI(Uri.parse("${escapeKt(el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4')}"))\n        ${el.id}.setOnPreparedListener { mp ->\n            mp.isLooping = true\n            ${el.id}.start()\n        }`);
+                } else if (el.type === 'WebView') {
+                    imports.add('import android.webkit.WebView');
+                    imports.add('import android.webkit.WebViewClient');
+                    events.push(`        val ${el.id} = findViewById<WebView>(R.id.${el.id})\n        ${el.id}.settings.javaScriptEnabled = true\n        ${el.id}.settings.domStorageEnabled = true\n        ${el.id}.webViewClient = WebViewClient()\n        ${el.id}.loadUrl("${escapeKt(el.webUrl || 'file:///android_asset/index.html')}")`);
                 } else if (el.type === 'SliderH' || el.type === 'SliderV') {
                     imports.add('import android.widget.SeekBar');
                     events.push(`        val ${el.id} = findViewById<SeekBar>(R.id.${el.id})\n        ${el.id}.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {\n            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {}\n            override fun onStartTrackingTouch(seekBar: SeekBar?) {}\n            override fun onStopTrackingTouch(seekBar: SeekBar?) {}\n        })`);
@@ -633,15 +804,32 @@
             const manifest = generateManifest();
             const safeApp = (appState.appName || 'MiPrimeraApp').replace(/[^a-zA-Z0-9_-]/g, '_');
 
+            const extraDeps = (appState.libraries || []).map(d => `    implementation '${escapeKt(d)}'`).join('\n');
+            const depsBlock = [
+                "    implementation 'androidx.core:core-ktx:1.13.1'",
+                "    implementation 'androidx.appcompat:appcompat:1.7.0'",
+                "    implementation 'com.google.android.material:material:1.12.0'",
+                extraDeps
+            ].filter(Boolean).join('\n');
+
             const zip = new JSZip();
             zip.file('settings.gradle', `rootProject.name = "${escapeKt(appState.appName)}"\ninclude ':app'\n`);
             zip.file('build.gradle', `buildscript {\n    repositories { google(); mavenCentral() }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.5.0'\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'\n    }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`);
-            zip.file('app/build.gradle', `plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\n\nandroid {\n    namespace '${pkg}'\n    compileSdk 34\n    defaultConfig {\n        applicationId "${pkg}"\n        minSdk 24\n        targetSdk 34\n        versionCode 1\n        versionName "1.0"\n    }\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = '17' }\n}\n\ndependencies {\n    implementation 'androidx.core:core-ktx:1.13.1'\n    implementation 'androidx.appcompat:appcompat:1.7.0'\n    implementation 'com.google.android.material:material:1.12.0'\n}\n`);
+            zip.file('app/build.gradle', `plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\n\nandroid {\n    namespace '${pkg}'\n    compileSdk 34\n    defaultConfig {\n        applicationId "${pkg}"\n        minSdk 24\n        targetSdk 34\n        versionCode 1\n        versionName "1.0"\n    }\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = '17' }\n}\n\ndependencies {\n${depsBlock}\n}\n`);
             zip.file('app/src/main/AndroidManifest.xml', manifest);
             zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, kt);
             zip.file('app/src/main/res/layout/activity_main.xml', xml);
-            zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n</resources>\n`);
+            zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n    <string name="signing_sha1">${escapeXml(appState.sha1 || '')}</string>\n</resources>\n`);
             zip.file('app/src/main/res/values/colors.xml', `<resources>\n    <color name="primary">${appState.primaryColor}</color>\n</resources>\n`);
+
+            for (const asset of (appState.assets || [])) {
+                if (asset.isText) {
+                    zip.file(`app/src/main/assets/${asset.name}`, asset.text);
+                } else {
+                    const base64 = (asset.dataUrl || '').split(',')[1] || '';
+                    zip.file(`app/src/main/assets/${asset.name}`, base64, { base64: true });
+                }
+            }
 
             const blob = await zip.generateAsync({ type: 'blob' });
             triggerBlobDownload(blob, `${safeApp}-AndroidStudio.zip`);
