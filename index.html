@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Pro v5)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v6)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -38,7 +38,7 @@
     <header class="h-12 bg-[#2b2d30] border-b border-[#393b40] flex items-center justify-between px-3 shrink-0 gap-2">
         <div class="flex items-center space-x-2 min-w-0">
             <i class="fa-brands fa-android text-[#3ddc84] text-xl shrink-0"></i>
-            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v5</span></span>
+            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v6</span></span>
             <div class="hidden md:flex items-center space-x-1.5 text-xs bg-[#1e1f22] px-2 py-1 rounded border border-[#393b40]">
                 <i class="fa-solid fa-folder text-blue-400"></i>
                 <span class="text-gray-300" id="header-app-name">MiPrimeraApp</span>
@@ -61,8 +61,8 @@
                 <i class="fa-solid fa-folder-open"></i><span class="hidden sm:inline">Abrir</span>
             </button>
             <input type="file" id="load-project-input" accept=".json" onchange="loadProjectJson(event)" class="hidden">
-            <button onclick="downloadApkPackage()" class="flex items-center space-x-1 bg-[#3574f0] hover:bg-[#2a5ec4] text-white px-3 py-1 rounded text-xs font-medium transition" title="Descargar paquete .apk">
-                <i class="fa-brands fa-android"></i><span>Descargar .APK</span>
+            <button onclick="downloadApkPackage()" class="flex items-center space-x-1 bg-[#3574f0] hover:bg-[#2a5ec4] text-white px-3 py-1 rounded text-xs font-medium transition" title="Descargar proyecto Gradle + Workflow para compilar APK en GitHub Actions">
+                <i class="fa-solid fa-file-zipper"></i><span>Proyecto APK (.zip)</span>
             </button>
         </div>
     </header>
@@ -244,7 +244,7 @@
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-[#393b40] space-y-1.5">
                     <div class="text-[11px] font-bold text-gray-400 uppercase mb-1">Descargas</div>
                     <button onclick="downloadApkPackage()" class="w-full text-left px-2 py-1.5 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white font-medium">
-                        <i class="fa-brands fa-android mr-1.5"></i>Descargar App (.apk)
+                        <i class="fa-solid fa-file-zipper mr-1.5"></i>Descargar Proyecto APK (.zip)
                     </button>
                     <button onclick="downloadBlankNoHeaderScreen()" class="w-full text-left px-2 py-1.5 rounded bg-[#2b2d30] hover:bg-[#393b40] border border-[#393b40] text-white">
                         <i class="fa-solid fa-crop-simple mr-1.5 text-cyan-400"></i>Pantalla vacía (sin cabecera)
@@ -316,7 +316,7 @@
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Builder v5 listo: guardado interno, ajuste VideoView/WebView, pantalla vacía y descarga .APK.</div>
+                    <div class="text-green-400">[INFO] Builder v6 listo: Width/Height/Layout gravity, guardado interno, VideoView/WebView y exportación Gradle + GitHub Actions (.zip).</div>
                 </div>
             </div>
         </main>
@@ -365,10 +365,47 @@
                         <label class="block text-gray-400 mb-1">Texto (android:text)</label>
                         <input type="text" id="prop-text" oninput="updateSelectedProp('text', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
                     </div>
-                    <div id="height-group">
-                        <label class="block text-gray-400 mb-1">Alto de Vista (dp / px)</label>
-                        <input type="number" min="40" max="900" id="prop-height" oninput="updateSelectedProp('height', Number(this.value || 200))" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
+
+                    <!-- WIDTH / HEIGHT / LAYOUT GRAVITY ESTILO SKETCHWARE -->
+                    <div id="size-gravity-group" class="space-y-2 border-t border-[#393b40] pt-2">
+                        <div>
+                            <label class="block text-gray-400 mb-1">Width</label>
+                            <select id="prop-width-mode" onchange="updateSelectedProp('widthMode', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
+                                <option value="match_parent">match_parent</option>
+                                <option value="wrap_content">wrap_content</option>
+                                <option value="custom">Custom value</option>
+                            </select>
+                        </div>
+                        <div id="width-custom-group" class="hidden">
+                            <label class="block text-gray-400 mb-1">Ancho Custom (dp / px)</label>
+                            <input type="number" min="20" max="900" id="prop-width" oninput="updateSelectedProp('width', Number(this.value || 200))" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 mb-1">Height</label>
+                            <select id="prop-height-mode" onchange="updateSelectedProp('heightMode', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
+                                <option value="match_parent">match_parent</option>
+                                <option value="wrap_content">wrap_content</option>
+                                <option value="custom">Custom value</option>
+                            </select>
+                        </div>
+                        <div id="height-group">
+                            <label class="block text-gray-400 mb-1">Alto Custom (dp / px)</label>
+                            <input type="number" min="40" max="900" id="prop-height" oninput="updateSelectedProp('height', Number(this.value || 200))" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 mb-1">Layout gravity</label>
+                            <div id="prop-gravity-checks" class="grid grid-cols-1 gap-1 bg-[#1e1f22] border border-[#393b40] rounded p-2 text-[11px]">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="left" onchange="toggleSelectedGravity(this)"><span>left</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="right" onchange="toggleSelectedGravity(this)"><span>right</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="center" onchange="toggleSelectedGravity(this)"><span>center</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="center_horizontal" onchange="toggleSelectedGravity(this)"><span>center_horizontal</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="top" onchange="toggleSelectedGravity(this)"><span>top</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="bottom" onchange="toggleSelectedGravity(this)"><span>bottom</span></label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="center_vertical" onchange="toggleSelectedGravity(this)"><span>center_vertical</span></label>
+                            </div>
+                        </div>
                     </div>
+
                     <div id="action-toast-group" class="hidden">
                         <label class="block text-gray-400 mb-1">Acción al pulsar (Toast)</label>
                         <input type="text" id="prop-action" oninput="updateSelectedProp('action', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
@@ -385,7 +422,7 @@
                     </div>
                     <div id="web-url-group" class="hidden space-y-2">
                         <div>
-                            <label class="block text-gray-400 mb-1">Asset HTML o URL</label>
+                            <label class="block text-gray-400 mb-1">Asset HTML o URL (sin espacios)</label>
                             <input type="text" id="prop-web-url" oninput="updateSelectedProp('webUrl', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white text-[11px] outline-none">
                         </div>
                         <label class="flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer">
@@ -411,7 +448,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'dnplus_android_builder_projects_v5';
+        const STORAGE_KEY = 'dnplus_android_builder_projects_v6';
         const ICON_PACK = [
             { id: 'android', label: 'Android', fa: 'fa-brands fa-android', bg: '#3ddc84' },
             { id: 'radio', label: 'Radio', fa: 'fa-solid fa-radio', bg: '#e11d48' },
@@ -446,9 +483,9 @@
             customLibs: [],
             sha1: '',
             elements: [
-                { id: 'tvBienvenida', type: 'TextView', text: '¡Hola desde Android!', color: '#1f2937', height: 40, action: '' },
-                { id: 'etNombre', type: 'EditText', text: 'Escribe tu nombre...', color: '#4b5563', height: 48, action: '' },
-                { id: 'btnSaludar', type: 'Button', text: 'Presionar Botón', color: '#4f46e5', height: 48, action: '¡Botón presionado con éxito!' }
+                { id: 'tvBienvenida', type: 'TextView', text: '¡Hola desde Android!', color: '#1f2937', widthMode: 'wrap_content', width: 200, heightMode: 'wrap_content', height: 40, gravity: [], action: '' },
+                { id: 'etNombre', type: 'EditText', text: 'Escribe tu nombre...', color: '#4b5563', widthMode: 'match_parent', width: 260, heightMode: 'wrap_content', height: 48, gravity: [], action: '' },
+                { id: 'btnSaludar', type: 'Button', text: 'Presionar Botón', color: '#4f46e5', widthMode: 'match_parent', width: 260, heightMode: 'wrap_content', height: 48, gravity: [], action: '¡Botón presionado con éxito!' }
             ]
         };
         let idCounter = 1;
@@ -468,6 +505,32 @@
             const raw = String(appState.packageName || '').trim().toLowerCase().replace(/[^a-z0-9.]/g, '');
             const parts = raw.split('.').filter(Boolean);
             return parts.length >= 2 ? parts.join('.') : `com.dnplus.${(appState.appName || 'miapp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'miapp'}`;
+        }
+
+        function normalizeElementLayout(el) {
+            if (!el.widthMode) el.widthMode = el.type === 'TextView' ? 'wrap_content' : 'match_parent';
+            if (!el.width) el.width = 240;
+            if (!el.heightMode) el.heightMode = (el.type === 'WebView' || el.type === 'VideoView') ? 'custom' : 'wrap_content';
+            if (!el.height) el.height = el.type === 'WebView' ? 320 : el.type === 'VideoView' ? 200 : 48;
+            if (!Array.isArray(el.gravity)) el.gravity = [];
+        }
+
+        function toggleSelectedGravity(checkbox) {
+            const el = appState.elements.find(e => e.id === appState.selectedId);
+            if (!el) return;
+            normalizeElementLayout(el);
+            if (checkbox.checked) {
+                if (!el.gravity.includes(checkbox.value)) el.gravity.push(checkbox.value);
+            } else {
+                el.gravity = el.gravity.filter(g => g !== checkbox.value);
+            }
+            renderAll(false);
+        }
+
+        function resolveDimXml(mode, customDp, fallback) {
+            if (mode === 'match_parent' || mode === 'wrap_content') return mode;
+            if (mode === 'custom') return `${Number(customDp || 200)}dp`;
+            return fallback;
         }
 
         window.onload = () => {
@@ -671,7 +734,11 @@
                 type,
                 text: defaults[type] || type,
                 color: type === 'Button' ? appState.primaryColor : '#1f2937',
+                widthMode: type === 'TextView' ? 'wrap_content' : 'match_parent',
+                width: 260,
+                heightMode: (type === 'WebView' || type === 'VideoView') ? 'custom' : 'wrap_content',
                 height: type === 'WebView' ? 320 : type === 'VideoView' ? 200 : 48,
+                gravity: [],
                 action: type === 'Button' ? `Clic en ${type}_${idCounter}` : '',
                 videoUrl: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : '',
                 loop: true,
@@ -695,7 +762,7 @@
             if (!el) return;
             if (prop === 'id') { const safe = sanitizeId(value); el.id = safe; appState.selectedId = safe; }
             else el[prop] = value;
-            renderAll(false);
+            renderAll(prop === 'widthMode' || prop === 'heightMode');
         }
 
         // ASSETS
@@ -707,15 +774,16 @@
                 const isText = /\.(html?|css|js|json|m3u|m3u8|txt|xml|svg)$/i.test(file.name);
                 const text = isText ? await file.text() : '';
                 const dataUrl = await readFileAsDataUrl(file);
-                const item = { name: file.name, isText, text, dataUrl };
-                const idx = appState.assets.findIndex(a => a.name === file.name);
+                const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const item = { name: cleanName, isText, text, dataUrl };
+                const idx = appState.assets.findIndex(a => a.name === cleanName);
                 if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
-                if (isText) { document.getElementById('asset-code-name').value = file.name; document.getElementById('asset-code-editor').value = text; }
+                if (isText) { document.getElementById('asset-code-name').value = cleanName; document.getElementById('asset-code-editor').value = text; }
             }
             renderAssets(); e.target.value = '';
         }
         function saveAssetCode() {
-            const nameRaw = (document.getElementById('asset-code-name').value || 'index.html').trim();
+            const nameRaw = (document.getElementById('asset-code-name').value || 'index.html').trim().replace(/[^a-zA-Z0-9._-]/g, '_');
             const safeName = /\.(html?|css|js|json|txt|xml|svg)$/i.test(nameRaw) ? nameRaw : `${nameRaw}.html`;
             const code = document.getElementById('asset-code-editor').value || '';
             const item = { name: safeName, isText: true, text: code, dataUrl: 'data:text/html;charset=utf-8,' + encodeURIComponent(code) };
@@ -796,21 +864,36 @@
             const canvas = document.getElementById('screen-canvas');
             canvas.innerHTML = '';
             appState.elements.forEach(el => {
+                normalizeElementLayout(el);
                 const isSel = !appState.isRunning && el.id === appState.selectedId;
                 const wrap = document.createElement('div');
-                wrap.className = `design-element p-1 rounded ${isSel ? 'design-selected' : ''}`;
-                wrap.onclick = (e) => { e.stopPropagation(); if (appState.isRunning && el.type === 'Button') showToast(el.action || 'OK'); else if (!appState.isRunning) selectElement(el.id); };
-                const h = Number(el.height || 180);
-                if (el.type === 'TextView') wrap.innerHTML = `<p style="color:${el.color}" class="text-base font-medium">${el.text}</p>`;
-                else if (el.type === 'Button') wrap.innerHTML = `<button type="button" style="background-color:${el.color}" class="w-full py-2.5 px-4 text-white text-sm font-medium rounded-lg shadow">${el.text}</button>`;
-                else if (el.type === 'EditText') wrap.innerHTML = `<input type="text" placeholder="${el.text}" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-700 bg-white">`;
-                else if (el.type === 'Card') wrap.innerHTML = `<div class="bg-white p-3 rounded-xl shadow border"><h4 style="color:${el.color}" class="font-bold text-sm">${el.text}</h4></div>`;
+                let alignCls = 'self-stretch';
+                if (el.gravity.includes('center') || el.gravity.includes('center_horizontal')) alignCls = 'self-center';
+                else if (el.gravity.includes('right')) alignCls = 'self-end';
+                else if (el.gravity.includes('left')) alignCls = 'self-start';
+                else if (el.widthMode === 'wrap_content') alignCls = 'self-start';
+
+                wrap.className = `design-element p-1 rounded ${alignCls} ${isSel ? 'design-selected' : ''}`;
+                if (el.widthMode === 'custom') wrap.style.width = `${Math.min(Math.max(Number(el.width || 240), 40), 280)}px`;
+                else if (el.widthMode === 'match_parent') wrap.style.width = '100%';
+
+                wrap.onclick = (e) => {
+                    e.stopPropagation();
+                    if (appState.isRunning && el.type === 'Button') showToast(el.action || 'OK');
+                    else if (!appState.isRunning) selectElement(el.id);
+                };
+
+                const h = el.heightMode === 'match_parent' ? 460 : Number(el.height || 180);
+                if (el.type === 'TextView') wrap.innerHTML = `<p style="color:${el.color}" class="text-base font-medium">${escapeXml(el.text)}</p>`;
+                else if (el.type === 'Button') wrap.innerHTML = `<button type="button" style="background-color:${el.color}" class="w-full py-2.5 px-4 text-white text-sm font-medium rounded-lg shadow">${escapeXml(el.text)}</button>`;
+                else if (el.type === 'EditText') wrap.innerHTML = `<input type="text" placeholder="${escapeXml(el.text)}" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-700 bg-white">`;
+                else if (el.type === 'Card') wrap.innerHTML = `<div class="bg-white p-3 rounded-xl shadow border"><h4 style="color:${el.color}" class="font-bold text-sm">${escapeXml(el.text)}</h4></div>`;
                 else if (el.type === 'VideoView') wrap.innerHTML = `<video src="${el.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'}" style="height:${Math.min(Math.max(h,80),360)}px" class="w-full object-cover rounded-lg bg-black" controls ${el.loop ? 'loop' : ''} playsinline></video>`;
                 else if (el.type === 'WebView') {
                     const matched = appState.assets.find(a => (el.webUrl || '').endsWith('/' + a.name) || el.webUrl === a.name);
                     if (matched && matched.isText) wrap.innerHTML = `<iframe srcdoc="${escapeXml(matched.text)}" style="height:${Math.min(Math.max(h,100),480)}px" class="w-full rounded-lg border bg-white"></iframe>`;
-                    else wrap.innerHTML = `<div style="min-height:${Math.min(Math.max(h,70),240)}px" class="bg-white border rounded-lg p-3 text-xs text-indigo-700 font-medium">WebView: ${escapeXml(el.webUrl || 'file:///android_asset/index.html')}</div>`;
-                } else if (el.type === 'LinearV' || el.type === 'LinearH') wrap.innerHTML = `<div class="border-2 border-dashed border-cyan-500/70 rounded-lg p-2 text-xs text-cyan-800">${el.type} - ${el.text}</div>`;
+                    else wrap.innerHTML = `<div style="min-height:${Math.min(Math.max(h,70),420)}px" class="bg-white border rounded-lg p-3 text-xs text-indigo-700 font-medium">WebView: ${escapeXml(el.webUrl || 'file:///android_asset/index.html')}</div>`;
+                } else if (el.type === 'LinearV' || el.type === 'LinearH') wrap.innerHTML = `<div class="border-2 border-dashed border-cyan-500/70 rounded-lg p-2 text-xs text-cyan-800">${el.type} - ${escapeXml(el.text)}</div>`;
                 else if (el.type === 'SliderH' || el.type === 'SliderV') wrap.innerHTML = `<input type="range" min="0" max="100" value="${el.value}" class="w-full">`;
                 canvas.appendChild(wrap);
             });
@@ -826,10 +909,19 @@
             document.getElementById('element-props').classList.toggle('hidden', !sel);
             document.getElementById('btn-delete-el').classList.toggle('hidden', !sel);
             if (sel && updateInputs) {
+                normalizeElementLayout(sel);
                 document.getElementById('selected-type-label').innerText = sel.type;
                 document.getElementById('prop-id').value = sel.id;
                 document.getElementById('prop-text').value = sel.text;
+                document.getElementById('prop-width-mode').value = sel.widthMode;
+                document.getElementById('prop-width').value = sel.width || 240;
+                document.getElementById('width-custom-group').classList.toggle('hidden', sel.widthMode !== 'custom');
+                document.getElementById('prop-height-mode').value = sel.heightMode;
                 document.getElementById('prop-height').value = sel.height || 180;
+                document.getElementById('height-group').classList.toggle('hidden', sel.heightMode !== 'custom');
+                document.querySelectorAll('#prop-gravity-checks input[type="checkbox"]').forEach(cb => {
+                    cb.checked = sel.gravity.includes(cb.value);
+                });
                 document.getElementById('prop-color').value = sel.color;
                 document.getElementById('prop-action').value = sel.action || '';
                 document.getElementById('prop-video-url').value = sel.videoUrl || '';
@@ -847,20 +939,25 @@
 
         function generateXML() {
             const views = appState.elements.map(el => {
+                normalizeElementLayout(el);
                 const t = escapeXml(el.text);
-                const h = `${Number(el.height || 180)}dp`;
-                if (el.type === 'TextView') return `    <TextView android:id="@+id/${el.id}" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="${t}" android:textColor="${el.color}" android:textSize="18sp" />`;
-                if (el.type === 'Button') return `    <Button android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="${h}" android:text="${t}" android:backgroundTint="${el.color}" />`;
-                if (el.type === 'EditText') return `    <EditText android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="${h}" android:hint="${t}" />`;
-                if (el.type === 'VideoView') return `    <VideoView android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="${h}" />`;
-                if (el.type === 'WebView') return `    <WebView android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="${h}" />`;
-                if (el.type === 'SliderH' || el.type === 'SliderV') return `    <SeekBar android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="${el.value}" />`;
-                return `    <LinearLayout android:id="@+id/${el.id}" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />`;
+                const wXml = resolveDimXml(el.widthMode, el.width, el.type === 'TextView' ? 'wrap_content' : 'match_parent');
+                const hXml = resolveDimXml(el.heightMode, el.height, el.type === 'TextView' ? 'wrap_content' : `${Number(el.height || 180)}dp`);
+                const gravAttr = el.gravity.length ? ` android:layout_gravity="${el.gravity.join('|')}"` : '';
+
+                if (el.type === 'TextView') return `    <TextView android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:text="${t}" android:textColor="${el.color}" android:textSize="18sp" />`;
+                if (el.type === 'Button') return `    <Button android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:text="${t}" android:backgroundTint="${el.color}" />`;
+                if (el.type === 'EditText') return `    <EditText android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:hint="${t}" />`;
+                if (el.type === 'VideoView') return `    <VideoView android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} />`;
+                if (el.type === 'WebView') return `    <WebView android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} />`;
+                if (el.type === 'SliderH' || el.type === 'SliderV') return `    <SeekBar android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:max="100" android:progress="${el.value}" />`;
+                return `    <LinearLayout android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:orientation="${el.type === 'LinearH' ? 'horizontal' : 'vertical'}" />`;
             }).join('\n\n');
-            const xml = `<?xml version="1.0" encoding="utf-8"?>\n<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">\n    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">\n${views}\n    </LinearLayout>\n</ScrollView>`;
+            const xml = `<?xml version="1.0" encoding="utf-8"?>\n<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">\n    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">\n${views}\n    </LinearLayout>\n</ScrollView>`;
             document.getElementById('xml-editor').value = xml;
             return xml;
         }
+
         function generateKotlin() {
             const pkg = getSafePackage();
             const imports = new Set(['import android.os.Bundle', 'import androidx.appcompat.app.AppCompatActivity']);
@@ -884,9 +981,11 @@
             document.getElementById('kotlin-editor').value = kt;
             return kt;
         }
+
         function generateManifest() {
             return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:usesCleartextTraffic="true">\n        <activity android:name=".MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
         }
+
         function downloadBlankNoHeaderScreen() {
             downloadSingleFile('activity_blank_no_header.xml', `<?xml version="1.0" encoding="utf-8"?>\n<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">\n    <WebView android:id="@+id/webViewBlank" android:layout_width="match_parent" android:layout_height="match_parent" />\n</FrameLayout>\n`, 'application/xml');
         }
@@ -938,20 +1037,19 @@
                 else zip.file(`app/src/main/assets/${a.name}`, (a.dataUrl || '').split(',')[1] || '', { base64: true });
             }
             if (includeWorkflow) {
-                zip.file('.github/workflows/build-apk.yml', `name: Build APK\non:\n  workflow_dispatch:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n      - uses: gradle/actions/setup-gradle@v3\n      - run: gradle assembleDebug\n`);
+                zip.file('.github/workflows/build-apk.yml', `name: Build APK\non:\n  workflow_dispatch:\n  push:\n    branches: [ main ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n      - uses: gradle/actions/setup-gradle@v3\n      - name: Ensure Gradle wrapper\n        run: |\n          if [ ! -f "./gradlew" ]; then\n            gradle wrapper --gradle-version 8.5 --distribution-type bin\n            chmod +x ./gradlew\n          fi\n      - run: ./gradlew assembleDebug --stacktrace\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${safeApp}-debug-apk\n          path: app/build/outputs/apk/debug/*.apk\n`);
             }
             return { blob: await zip.generateAsync({ type: 'blob' }), safeApp };
         }
         async function exportProjectZip() {
             const { blob, safeApp } = await buildZipBlob(false);
-            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v5.zip`);
+            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v6.zip`);
         }
         async function downloadApkPackage() {
             const { blob, safeApp } = await buildZipBlob(true);
-            const apkBlob = new Blob([await blob.arrayBuffer()], { type: 'application/vnd.android.package-archive' });
-            triggerBlobDownload(apkBlob, `${safeApp}-v5.apk`);
-            logMessage(`Descargado ${safeApp}-v5.apk (para instalar en Android real necesitás compilar/firmar con Gradle o GitHub Actions).`, 'info');
-            showToast(`Descargado: ${safeApp}-v5.apk`);
+            triggerBlobDownload(blob, `${safeApp}-v6-build-apk.zip`);
+            logMessage(`Descargado ${safeApp}-v6-build-apk.zip. Subilo a GitHub y ejecutá Actions > Build APK para obtener el .apk instalable.`, 'info');
+            showToast(`Listo para GitHub Actions: ${safeApp}-v6-build-apk.zip`);
         }
     </script>
 </body>
