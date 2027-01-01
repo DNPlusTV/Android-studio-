@@ -10,6 +10,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.VideoView
 import androidx.appcompat.app.AppCompatActivity
+import com.dnplus.tv.R
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,8 +22,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        videoView = findViewById(R.id.videoview_4)
-        webView = findViewById(R.id.webview_5)
+        videoView = findViewById<VideoView>(R.id.videoview_4)
+        webView = findViewById<WebView>(R.id.webview_5)
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -55,3 +56,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
