@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Pro v7)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v7.3)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -27,7 +27,14 @@
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-main); }
         ::-webkit-scrollbar-thumb { background: #4e5157; border-radius: 4px; }
-        .phone-frame { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #444; }
+        .phone-frame {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), inset 0 0 0 2px #444;
+            transition: width 0.2s ease, height 0.2s ease;
+        }
+        .phone-frame.preview-fullscreen {
+            width: min(92vw, 540px) !important;
+            height: min(86vh, 920px) !important;
+        }
         .design-selected { outline: 2px dashed #3574f0 !important; outline-offset: 2px; }
         .design-element:hover { outline: 1px dashed rgba(53, 116, 240, 0.6); cursor: pointer; }
     </style>
@@ -38,13 +45,14 @@
     <header class="h-12 bg-[#2b2d30] border-b border-[#393b40] flex items-center justify-between px-3 shrink-0 gap-2">
         <div class="flex items-center space-x-2 min-w-0">
             <i class="fa-brands fa-android text-[#3ddc84] text-xl shrink-0"></i>
-            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v7</span></span>
+            <span class="font-semibold text-white text-sm truncate">Android Studio <span class="text-xs text-gray-400 font-normal">v7.3</span></span>
             <div class="hidden md:flex items-center space-x-1.5 text-xs bg-[#1e1f22] px-2 py-1 rounded border border-[#393b40]">
                 <i class="fa-solid fa-folder text-blue-400"></i>
                 <span class="text-gray-300" id="header-app-name">MiPrimeraApp</span>
                 <span class="text-gray-500">/</span>
                 <span class="text-white" id="active-file-label">activity_main.xml</span>
             </div>
+            <span id="save-status-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">Guardado</span>
         </div>
 
         <div class="flex items-center space-x-1.5 shrink-0">
@@ -61,6 +69,10 @@
                 <i class="fa-solid fa-folder-open"></i><span class="hidden sm:inline">Abrir</span>
             </button>
             <input type="file" id="load-project-input" accept=".json" onchange="loadProjectJson(event)" class="hidden">
+            <button onclick="document.getElementById('sketchware-zip-input').click()" class="flex items-center space-x-1 bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-medium transition" title="Importar ZIP de Sketchware / Android">
+                <i class="fa-solid fa-file-import"></i><span class="hidden sm:inline">Importar ZIP</span>
+            </button>
+            <input type="file" id="sketchware-zip-input" accept=".zip" onchange="importSketchwareZip(event)" class="hidden">
             <button onclick="downloadApkPackage()" class="flex items-center space-x-1 bg-[#3574f0] hover:bg-[#2a5ec4] text-white px-3 py-1 rounded text-xs font-medium transition" title="Descargar proyecto Gradle + Workflow para compilar APK en GitHub Actions">
                 <i class="fa-solid fa-file-zipper"></i><span>Proyecto APK (.zip)</span>
             </button>
@@ -164,6 +176,9 @@
                             class="flex-1 bg-[#2b2d30] border border-[#393b40] rounded px-2 py-1 text-[10px] text-white outline-none">
                         <button type="button" onclick="saveProjectToAppStorage()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-medium">Guardar</button>
                     </div>
+                    <button type="button" onclick="document.getElementById('sketchware-zip-input').click()" class="w-full py-1.5 rounded bg-amber-600/80 hover:bg-amber-600 text-white text-[10px] font-medium">
+                        <i class="fa-solid fa-file-import mr-1"></i>Importar proyecto Sketchware (.zip)
+                    </button>
                     <div id="saved-projects-list" class="space-y-1 text-[10px]"></div>
                 </div>
 
@@ -265,10 +280,15 @@
                     <button onclick="switchCenterMode('kotlin')" id="btn-mode-kotlin" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">MainActivity.kt</button>
                     <button onclick="switchCenterMode('manifest')" id="btn-mode-manifest" class="px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition">Manifest</button>
                 </div>
-                <label class="flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer">
-                    <input type="checkbox" id="toggle-header-sim" checked onchange="toggleSimHeader(this.checked)">
-                    <span>Cabecera</span>
-                </label>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="togglePreviewFullscreen()" id="btn-toggle-big-preview" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white text-[11px]">
+                        <i class="fa-solid fa-expand mr-1"></i>Vista grande
+                    </button>
+                    <label class="flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer">
+                        <input type="checkbox" id="toggle-header-sim" checked onchange="toggleSimHeader(this.checked)">
+                        <span>Cabecera</span>
+                    </label>
+                </div>
             </div>
 
             <!-- DISEÑADOR -->
@@ -320,7 +340,7 @@
             </div>
             <div id="view-kotlin" class="hidden flex-1 flex flex-col bg-[#1e1f22] overflow-hidden">
                 <div class="bg-[#2b2d30] border-b border-[#393b40] px-3 py-1.5 flex items-center justify-between text-[11px]">
-                    <span class="text-gray-300 font-mono-code">MainActivity.kt (editable)</span>
+                    <span class="text-gray-300 font-mono-code">MainActivity.kt / Java (editable)</span>
                     <button type="button" onclick="resetGeneratedCode('kotlin')" class="px-2 py-1 rounded bg-[#393b40] hover:bg-[#4e5157] text-white">Regenerar desde UI</button>
                 </div>
                 <textarea id="kotlin-editor" oninput="onManualCodeInput('kotlin', this.value)" class="flex-1 w-full bg-[#1e1f22] text-[#bcbec4] font-mono-code text-xs p-4 outline-none resize-none leading-relaxed"></textarea>
@@ -340,7 +360,7 @@
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Builder v6 listo: Width/Height/Layout gravity, guardado interno, VideoView/WebView y exportación Gradle + GitHub Actions (.zip).</div>
+                    <div class="text-green-400">[INFO] Builder v7.3 listo: Importador ZIP de Sketchware, guardado completo (XML/Kotlin/Manifest), semáforo de cambios y vista previa grande.</div>
                 </div>
             </div>
         </main>
@@ -506,7 +526,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'dnplus_android_builder_projects_v6';
+        const STORAGE_KEY = 'dnplus_android_builder_projects_v7';
         const ICON_PACK = [
             { id: 'android', label: 'Android', fa: 'fa-brands fa-android', bg: '#3ddc84' },
             { id: 'radio', label: 'Radio', fa: 'fa-solid fa-radio', bg: '#e11d48' },
@@ -547,6 +567,30 @@
             ]
         };
         let idCounter = 1;
+        let customXmlOverride = null;
+        let customKotlinOverride = null;
+        let customManifestOverride = null;
+        let hasUnsavedChanges = false;
+
+        function markDirtyState(dirty) {
+            hasUnsavedChanges = !!dirty;
+            const badge = document.getElementById('save-status-badge');
+            if (!badge) return;
+            badge.textContent = hasUnsavedChanges ? '* Sin guardar' : 'Guardado';
+            badge.className = hasUnsavedChanges
+                ? 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0'
+                : 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+        }
+
+        function togglePreviewFullscreen() {
+            const frame = document.querySelector('#view-design .phone-frame');
+            const btn = document.getElementById('btn-toggle-big-preview');
+            if (!frame) return;
+            frame.classList.toggle('preview-fullscreen');
+            const isBig = frame.classList.contains('preview-fullscreen');
+            if (btn) btn.innerHTML = isBig ? '<i class="fa-solid fa-compress mr-1"></i>Normal' : '<i class="fa-solid fa-expand mr-1"></i>Vista grande';
+            showToast(isBig ? 'Vista previa grande activada' : 'Vista previa normal');
+        }
 
         function sanitizeId(raw) {
             const clean = String(raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
@@ -582,6 +626,7 @@
             } else {
                 el.gravity = el.gravity.filter(g => g !== checkbox.value);
             }
+            markDirtyState(true);
             renderAll(false);
         }
 
@@ -599,6 +644,7 @@
             renderAll();
             renderAssets();
             updateSha1Badge();
+            markDirtyState(false);
         };
 
         function logMessage(msg, type = 'info') {
@@ -646,29 +692,56 @@
         function toggleSimHeader(checked) {
             appState.showHeader = checked;
             document.getElementById('sim-header-wrap').classList.toggle('hidden', !checked);
+            markDirtyState(true);
         }
 
-        // GUARDADO INTERNO DENTRO DE LA APP
+        // GUARDADO COMPLETO (UI + XML + KOTLIN + MANIFEST)
+        function buildFullSnapshot() {
+            return {
+                state: JSON.parse(JSON.stringify(appState)),
+                overrides: {
+                    xml: customXmlOverride,
+                    kotlin: customKotlinOverride,
+                    manifest: customManifestOverride
+                }
+            };
+        }
+        function restoreFullSnapshot(payload) {
+            if (!payload) return;
+            const snap = payload.state ? payload.state : payload;
+            appState = { ...appState, ...snap };
+            const ov = payload.overrides || {};
+            customXmlOverride = ov.xml ?? null;
+            customKotlinOverride = ov.kotlin ?? null;
+            customManifestOverride = ov.manifest ?? null;
+            applyStateToInputs();
+            markDirtyState(false);
+        }
+
         function getSavedProjects() {
             try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
         }
         function saveProjectToAppStorage() {
             const name = (document.getElementById('save-slot-name').value || appState.appName || 'Proyecto').trim();
             const list = getSavedProjects();
-            const snapshot = JSON.parse(JSON.stringify(appState));
             const idx = list.findIndex(p => p.name === name);
-            const entry = { name, savedAt: new Date().toLocaleString(), state: snapshot };
+            const entry = { name, savedAt: new Date().toLocaleString(), bundle: buildFullSnapshot() };
             if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
-            renderSavedProjectsList();
-            logMessage(`Proyecto guardado dentro de la app: "${name}"`, 'success');
-            showToast(`Guardado en la app: ${name}`);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                renderSavedProjectsList();
+                markDirtyState(false);
+                logMessage(`Proyecto guardado (incluye XML/Kotlin/Manifest): "${name}"`, 'success');
+                showToast(`Guardado en la app: ${name}`);
+            } catch (err) {
+                logMessage('Memoria local llena: exportá el proyecto como .json o quitá assets pesados.', 'error');
+                showToast('Memoria llena: usá Guardar (.json)');
+            }
         }
         function loadProjectFromAppStorage(name) {
             const entry = getSavedProjects().find(p => p.name === name);
             if (!entry) return;
-            appState = { ...appState, ...entry.state };
-            applyStateToInputs();
+            restoreFullSnapshot(entry.bundle || entry.state);
             logMessage(`Proyecto cargado desde la app: "${name}"`, 'success');
             showToast(`Cargado: ${name}`);
         }
@@ -689,6 +762,62 @@
             `).join('') || '<div class="text-gray-500">Sin proyectos guardados</div>';
         }
 
+        // IMPORTADOR ZIP DE SKETCHWARE / ANDROID
+        async function importSketchwareZip(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const zip = await JSZip.loadAsync(await file.arrayBuffer());
+                const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir);
+
+                const xmlPath = entries.find(p => /(?:^|\/)(?:res\/layout|layout)\/.*\.xml$/i.test(p))
+                    || entries.find(p => /\.xml$/i.test(p) && !/AndroidManifest/i.test(p));
+                if (xmlPath) {
+                    customXmlOverride = await zip.files[xmlPath].async('string');
+                    document.getElementById('xml-editor').value = customXmlOverride;
+                }
+
+                const codePath = entries.find(p => /(MainActivity|activity_main).*\.(java|kt)$/i.test(p))
+                    || entries.find(p => /\.(java|kt)$/i.test(p));
+                if (codePath) {
+                    customKotlinOverride = await zip.files[codePath].async('string');
+                    document.getElementById('kotlin-editor').value = customKotlinOverride;
+                }
+
+                const manifestPath = entries.find(p => /AndroidManifest\.xml$/i.test(p));
+                if (manifestPath) {
+                    customManifestOverride = await zip.files[manifestPath].async('string');
+                    document.getElementById('manifest-editor').value = customManifestOverride;
+                }
+
+                let assetCount = 0;
+                for (const p of entries) {
+                    if (/\/assets\/.+/i.test(p) || /\/drawable[^/]*\/.+\.(png|jpg|jpeg|webp|svg)$/i.test(p)) {
+                        const cleanName = p.split('/').pop().replace(/[^a-zA-Z0-9._-]/g, '_');
+                        const isText = /\.(html?|css|js|json|txt|xml|m3u8?)$/i.test(cleanName);
+                        const item = isText
+                            ? { name: cleanName, isText: true, text: await zip.files[p].async('string'), dataUrl: '' }
+                            : { name: cleanName, isText: false, text: '', dataUrl: 'data:application/octet-stream;base64,' + await zip.files[p].async('base64') };
+                        const idx = appState.assets.findIndex(a => a.name === cleanName);
+                        if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
+                        assetCount++;
+                    }
+                }
+
+                const baseName = file.name.replace(/\.zip$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+                if (baseName) appState.appName = baseName;
+                applyStateToInputs();
+                markDirtyState(true);
+                logMessage(`Importado ZIP: ${file.name} (XML: ${xmlPath || 'no'}, Código: ${codePath || 'no'}, Assets: ${assetCount})`, 'success');
+                showToast('ZIP cargado para editar');
+            } catch (err) {
+                logMessage(`Error al importar ZIP: ${err.message}`, 'error');
+                showToast('No se pudo leer el ZIP');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
         function applyStateToInputs() {
             document.getElementById('proj-name-input').value = appState.appName;
             document.getElementById('proj-pkg-input').value = appState.packageName;
@@ -706,12 +835,14 @@
             document.getElementById('prop-app-name').value = appState.appName;
             document.getElementById('prop-package-name').value = appState.packageName;
             document.getElementById('header-app-name').innerText = appState.appName;
+            markDirtyState(true);
             renderIconPreview(); renderAll(false);
         }
         function syncColorFromProject(color) {
             appState.primaryColor = color; appState.iconBg = color;
             document.getElementById('prop-app-color').value = color;
             document.getElementById('prop-app-color-text').innerText = color;
+            markDirtyState(true);
             renderIconPreview(); renderAll(false);
         }
         function updateAppConfig() {
@@ -723,6 +854,7 @@
             document.getElementById('proj-color-picker').value = appState.primaryColor;
             document.getElementById('prop-app-color-text').innerText = appState.primaryColor;
             document.getElementById('header-app-name').innerText = appState.appName;
+            markDirtyState(true);
             renderAll(false);
         }
 
@@ -736,12 +868,13 @@
                     style="background:${item.bg}"><i class="${item.fa}"></i></button>`;
             }).join('');
         }
-        function selectIconPack(id, bg) { appState.customIconDataUrl = ''; appState.iconPackId = id; appState.iconBg = bg; renderIconPack(); renderIconPreview(); }
-        function clearCustomIcon() { appState.customIconDataUrl = ''; document.getElementById('icon-file-input').value = ''; renderIconPack(); renderIconPreview(); }
+        function selectIconPack(id, bg) { appState.customIconDataUrl = ''; appState.iconPackId = id; appState.iconBg = bg; markDirtyState(true); renderIconPack(); renderIconPreview(); }
+        function clearCustomIcon() { appState.customIconDataUrl = ''; document.getElementById('icon-file-input').value = ''; markDirtyState(true); renderIconPack(); renderIconPreview(); }
         async function handleIconUpload(e) {
             const file = e.target.files?.[0];
             if (!file) return;
             appState.customIconDataUrl = await readFileAsDataUrl(file);
+            markDirtyState(true);
             renderIconPack(); renderIconPreview();
         }
         function renderIconPreview() {
@@ -770,12 +903,14 @@
             appState.elements = [];
             appState.selectedId = null;
             appState.showHeader = false;
+            markDirtyState(true);
             logMessage('Pantalla vacía lista para empezar (sin cabecera).', 'success');
             showToast('Pantalla vacía lista');
             renderAll();
         }
         function clearAllComponents() {
             appState.elements = []; appState.selectedId = null;
+            markDirtyState(true);
             logMessage('Vistas descartadas.', 'error');
             renderAll();
         }
@@ -806,11 +941,13 @@
             };
             appState.elements.push(el);
             appState.selectedId = el.id;
+            markDirtyState(true);
             renderAll();
         }
         function deleteComponentById(id) {
             appState.elements = appState.elements.filter(e => e.id !== id);
             if (appState.selectedId === id) appState.selectedId = null;
+            markDirtyState(true);
             renderAll();
         }
         function selectElement(id) { appState.selectedId = id; renderAll(); }
@@ -820,6 +957,7 @@
             if (!el) return;
             if (prop === 'id') { const safe = sanitizeId(value); el.id = safe; appState.selectedId = safe; }
             else el[prop] = value;
+            markDirtyState(true);
             renderAll(prop === 'widthMode' || prop === 'heightMode');
         }
 
@@ -838,6 +976,7 @@
                 if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
                 if (isText) { document.getElementById('asset-code-name').value = cleanName; document.getElementById('asset-code-editor').value = text; }
             }
+            markDirtyState(true);
             renderAssets(); e.target.value = '';
         }
         function saveAssetCode() {
@@ -847,13 +986,14 @@
             const item = { name: safeName, isText: true, text: code, dataUrl: 'data:text/html;charset=utf-8,' + encodeURIComponent(code) };
             const idx = appState.assets.findIndex(a => a.name === safeName);
             if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
+            markDirtyState(true);
             renderAssets(); renderAll(false); showToast(`Guardado: ${safeName}`);
         }
         function loadAssetIntoEditor(name) {
             const a = appState.assets.find(x => x.name === name);
             if (a && a.isText) { document.getElementById('asset-code-name').value = a.name; document.getElementById('asset-code-editor').value = a.text; }
         }
-        function removeAsset(name) { appState.assets = appState.assets.filter(a => a.name !== name); renderAssets(); }
+        function removeAsset(name) { appState.assets = appState.assets.filter(a => a.name !== name); markDirtyState(true); renderAssets(); }
         function renderAssets() {
             document.getElementById('assets-list').innerHTML = appState.assets.map(a => `
                 <div class="flex justify-between items-center bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40]">
@@ -876,13 +1016,14 @@
         function toggleLib(dep, checked) {
             if (checked && !appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep);
             if (!checked) appState.selectedLibs = appState.selectedLibs.filter(d => d !== dep);
+            markDirtyState(true);
         }
         function addCustomLibrary() {
             const inp = document.getElementById('lib-input'); const dep = (inp.value || '').trim();
             if (!dep) return;
             if (!appState.customLibs.includes(dep)) appState.customLibs.push(dep);
             if (!appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep);
-            inp.value = ''; renderLibsChecklist();
+            inp.value = ''; markDirtyState(true); renderLibsChecklist();
         }
         async function digestSha1(buf) {
             const hash = await crypto.subtle.digest('SHA-1', buf);
@@ -906,7 +1047,7 @@
         function pasteSha1IntoApp() {
             const val = (document.getElementById('sha1-input').value || '').trim();
             if (!val) return showToast('Pegá o generá SHA-1');
-            appState.sha1 = val; updateSha1Badge(); showToast('SHA-1 guardado en la app');
+            appState.sha1 = val; markDirtyState(true); updateSha1Badge(); showToast('SHA-1 guardado en la app');
         }
         function updateSha1Badge() { document.getElementById('sha1-saved-badge').innerText = appState.sha1 ? `Guardado en app: ${appState.sha1}` : 'Guardado en app: ninguno'; }
 
@@ -995,20 +1136,19 @@
             generateXML(); generateKotlin(); document.getElementById('manifest-editor').value = generateManifest();
         }
 
-        let customXmlOverride = null;
-        let customKotlinOverride = null;
-        let customManifestOverride = null;
-
         function onManualXmlInput(val) {
             customXmlOverride = val;
+            markDirtyState(true);
         }
         function onManualCodeInput(kind, val) {
             if (kind === 'kotlin') customKotlinOverride = val;
             if (kind === 'manifest') customManifestOverride = val;
+            markDirtyState(true);
         }
         function resetGeneratedCode(kind) {
             if (kind === 'kotlin') { customKotlinOverride = null; generateKotlin(); }
             if (kind === 'manifest') { customManifestOverride = null; document.getElementById('manifest-editor').value = generateManifest(); }
+            markDirtyState(true);
             showToast('Código regenerado desde el diseñador');
         }
         function xmlRemovePadding() {
@@ -1021,6 +1161,7 @@
             customXmlOverride = updated;
             ta.value = updated;
             appState.showHeader = false;
+            markDirtyState(true);
             renderAll(false);
             showToast('Padding quitado / Pantalla completa');
         }
@@ -1034,6 +1175,7 @@
             }
             customXmlOverride = xml;
             ta.value = xml;
+            markDirtyState(true);
             const canvas = document.getElementById('screen-canvas');
             if (canvas) canvas.style.backgroundColor = (colorVal === '@android:color/transparent' || colorVal === 'none') ? 'transparent' : colorVal;
             showToast(`Color XML: ${colorVal}`);
@@ -1043,6 +1185,7 @@
             const xml = (ta.value || generateXML()).replace(/\s*android:(background|backgroundTint|textColor)="[^"]*"/g, '');
             customXmlOverride = xml;
             ta.value = xml;
+            markDirtyState(true);
             const canvas = document.getElementById('screen-canvas');
             if (canvas) canvas.style.backgroundColor = 'transparent';
             showToast('Colores borrados del XML');
@@ -1050,6 +1193,7 @@
         function syncXmlToState() {
             const ta = document.getElementById('xml-editor');
             customXmlOverride = ta.value;
+            markDirtyState(true);
             logMessage('XML manual aplicado para exportación APK.', 'success');
             showToast('XML aplicado');
         }
@@ -1068,32 +1212,13 @@
 
             let code = '';
             if (kind === 'click') {
-                code = `findViewById(R.id.${targetId}).setOnClickListener(v -> {
-    // Evento: ${evName}
-${indented}
-});`;
+                code = `findViewById(R.id.${targetId}).setOnClickListener(v -> {\n    // Evento: ${evName}\n${indented}\n});`;
             } else if (kind === 'fullscreen') {
-                code = `public void ${evName}(View root) {
-    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-    if (root != null) root.setPadding(0, 0, 0, 0);
-${indented}
-}`;
+                code = `public void ${evName}(View root) {\n    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);\n    if (root != null) root.setPadding(0, 0, 0, 0);\n${indented}\n}`;
             } else if (kind === 'bridge') {
-                code = `webView.addJavascriptInterface(new Object() {
-    @android.webkit.JavascriptInterface
-    public void ${evName}(String url) {
-        runOnUiThread(() -> {
-${indented}
-        });
-    }
-}, "AndroidVideoView");`;
+                code = `webView.addJavascriptInterface(new Object() {\n    @android.webkit.JavascriptInterface\n    public void ${evName}(String url) {\n        runOnUiThread(() -> {\n${indented}\n        });\n    }\n}, "AndroidVideoView");`;
             } else {
-                code = `// Operador Java DNPlus (evento dentro de evento)
-public void ${evName}(Object data) {
-    runOnUiThread(() -> {
-${indented}
-    });
-}`;
+                code = `// Operador Java DNPlus (evento dentro de evento)\npublic void ${evName}(Object data) {\n    runOnUiThread(() -> {\n${indented}\n    });\n}`;
             }
             const out = document.getElementById('java-operator-output');
             if (out) out.value = code;
@@ -1110,11 +1235,9 @@ ${indented}
             const code = (document.getElementById('java-operator-output')?.value || buildJavaOperatorSnippet()).trim();
             const ktEditor = document.getElementById('kotlin-editor');
             const base = customKotlinOverride || ktEditor.value || generateKotlin();
-            customKotlinOverride = `${base}
-
-/* ${code} */
-`;
+            customKotlinOverride = `${base}\n\n/* ${code} */\n`;
             ktEditor.value = customKotlinOverride;
+            markDirtyState(true);
             showToast('Operador Java agregado a MainActivity.kt');
         }
 
@@ -1183,12 +1306,15 @@ ${indented}
         function downloadSingleFile(filename, content, mime) { triggerBlobDownload(new Blob([content], { type: `${mime};charset=utf-8` }), filename); showToast(`Descargado: ${filename}`); }
         function saveProjectJson() {
             const safeApp = (appState.appName || 'Proyecto').replace(/[^a-zA-Z0-9_-]/g, '_');
-            triggerBlobDownload(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' }), `${safeApp}-proyecto.json`);
+            triggerBlobDownload(new Blob([JSON.stringify(buildFullSnapshot(), null, 2)], { type: 'application/json;charset=utf-8' }), `${safeApp}-proyecto.json`);
+            markDirtyState(false);
+            showToast(`Exportado: ${safeApp}-proyecto.json`);
         }
         async function loadProjectJson(e) {
             const file = e.target.files?.[0]; if (!file) return;
-            appState = { ...appState, ...JSON.parse(await file.text()) };
-            applyStateToInputs(); e.target.value = '';
+            restoreFullSnapshot(JSON.parse(await file.text()));
+            e.target.value = '';
+            showToast('Proyecto JSON cargado');
         }
 
         async function buildZipBlob(includeWorkflow = false) {
@@ -1204,9 +1330,9 @@ ${indented}
             zip.file('settings.gradle', `rootProject.name = "${escapeKt(appState.appName)}"\ninclude ':app'\n`);
             zip.file('build.gradle', `buildscript {\n    repositories { google(); mavenCentral() }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.5.0'\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'\n    }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`);
             zip.file('app/build.gradle', `plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\nandroid {\n    namespace '${pkg}'\n    compileSdk 34\n    defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" }\n    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n    kotlinOptions { jvmTarget = '17' }\n}\ndependencies {\n${deps}\n}\n`);
-            zip.file('app/src/main/AndroidManifest.xml', generateManifest());
-            zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, generateKotlin());
-            zip.file('app/src/main/res/layout/activity_main.xml', generateXML());
+            zip.file('app/src/main/AndroidManifest.xml', customManifestOverride ?? generateManifest());
+            zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, customKotlinOverride ?? generateKotlin());
+            zip.file('app/src/main/res/layout/activity_main.xml', customXmlOverride ?? generateXML());
             zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n    <string name="signing_sha1">${escapeXml(appState.sha1 || '')}</string>\n</resources>\n`);
             const mipmaps = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
             if (appState.customIconDataUrl) {
@@ -1227,13 +1353,13 @@ ${indented}
         }
         async function exportProjectZip() {
             const { blob, safeApp } = await buildZipBlob(false);
-            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v6.zip`);
+            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v7.3.zip`);
         }
         async function downloadApkPackage() {
             const { blob, safeApp } = await buildZipBlob(true);
-            triggerBlobDownload(blob, `${safeApp}-v6-build-apk.zip`);
-            logMessage(`Descargado ${safeApp}-v6-build-apk.zip. Subilo a GitHub y ejecutá Actions > Build APK para obtener el .apk instalable.`, 'info');
-            showToast(`Listo para GitHub Actions: ${safeApp}-v6-build-apk.zip`);
+            triggerBlobDownload(blob, `${safeApp}-v7.3-build-apk.zip`);
+            logMessage(`Descargado ${safeApp}-v7.3-build-apk.zip. Subilo a GitHub y ejecutá Actions > Build APK para obtener el .apk instalable.`, 'info');
+            showToast(`Listo para GitHub Actions: ${safeApp}-v7.3-build-apk.zip`);
         }
     </script>
 </body>
