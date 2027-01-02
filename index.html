@@ -101,6 +101,8 @@
 </div>
 
 <script>
+const PROJECTS_KEY = 'dnplus_sketchware_projects_v2';
+const PUENTE_KEY = 'dnplus_puente_activo';
 const EDITOR_TARGETS = [
   'https://dnplustv.github.io/Android-studio-/DDNPlus_pantalla-editor.html',
   'Android-studio-/DDNPlus_pantalla-editor.html',
@@ -108,30 +110,24 @@ const EDITOR_TARGETS = [
   'editor.html'
 ];
 
-function goEditor(id) {
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
+let projects = [];
+let asc = true;
+let iconUrl = '';
 
-  const puentePayload = {
-    projectId: p.id,
-    appName: p.appName,
-    projectName: p.projectName,
-    packageName: p.packageName,
-    primaryColor: p.primaryColor,
-    showHeader: !!p.showHeader,
-    updatedAt: Date.now()
-  };
-
+function load() {
   try {
-    localStorage.setItem(PUENTE_KEY, JSON.stringify(puentePayload));
-    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-  } catch (_) {}
-
-  const target = EDITOR_TARGETS[0];
-  const sep = target.includes('?') ? '&' : '?';
-  location.href = `${target}${sep}project=${encodeURIComponent(p.id)}`;
+    projects = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]');
+  } catch {
+    projects = [];
+  }
+  if (!Array.isArray(projects) || !projects.length) {
+    projects = [
+      { id: 'p_605', appName: 'DNPlus TV Android', projectName: 'DNPlus_TV_ANDROID', packageName: 'com.dnplustv', versionLabel: '1.0 (1)', codeNum: 605, primaryColor: '#1d4ed8', iconDataUrl: '', showHeader: false, elements: [{ id: 'videoview1', type: 'VideoView', text: 'https://www.w3schools.com/html/mov_bbb.mp4', color: '#000000', widthMode: 'match_parent', heightMode: 'match_parent' }] },
+      { id: 'p_604', appName: 'DNPlus TV SPX', projectName: 'DNPlus_TV_XPS', packageName: 'com.dnplus.tvx', versionLabel: '2.3 (2)', codeNum: 604, primaryColor: '#0f172a', iconDataUrl: '', showHeader: true, elements: [{ id: 'wv1', type: 'WebView', text: 'file:///android_asset/index.html', color: '#1f2937', widthMode: 'match_parent', heightMode: 'match_parent' }] }
+    ];
+    save();
+  }
 }
-
 
 function save() {
   try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
@@ -169,8 +165,25 @@ function delProj(id) {
 function goEditor(id) {
   const p = projects.find(x => x.id === id);
   if (!p) return;
-  try { localStorage.setItem(PUENTE_KEY, JSON.stringify({ projectId: p.id, updatedAt: Date.now() })); } catch (_) {}
-  location.href = `${EDITOR_URL}?project=${encodeURIComponent(p.id)}`;
+
+  const puentePayload = {
+    projectId: p.id,
+    appName: p.appName,
+    projectName: p.projectName,
+    packageName: p.packageName,
+    primaryColor: p.primaryColor,
+    showHeader: !!p.showHeader,
+    updatedAt: Date.now()
+  };
+
+  try {
+    localStorage.setItem(PUENTE_KEY, JSON.stringify(puentePayload));
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+  } catch (_) {}
+
+  const target = EDITOR_TARGETS[0];
+  const sep = target.includes('?') ? '&' : '?';
+  location.href = `${target}${sep}project=${encodeURIComponent(p.id)}`;
 }
 
 function openNew() { iconUrl = ''; document.getElementById('n-icon').value = ''; document.getElementById('modal-new').classList.remove('hidden'); }
