@@ -12,37 +12,61 @@
   .btn-blue { background: #3574f0; }
   .btn-green { background: #57965c; }
   header { height: 48px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; overflow-x: auto; }
-  .workspace { flex: 1; display: flex; overflow: hidden; }
+  .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
 
-  /* BARRA IZQUIERDA EN UNA SOLA FILA (COMPACTA) */
-  aside { width: 128px; flex-shrink: 0; background: #2b2d30; border-right: 1px solid #393b40; padding: 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  /* BARRA IZQUIERDA EN UNA SOLA FILA */
+  aside { width: 124px; flex-shrink: 0; background: #2b2d30; border-right: 1px solid #393b40; padding: 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .pal-cat { font-size: 9px; font-weight: 800; color: #9ca3af; margin-top: 4px; text-transform: uppercase; letter-spacing: .3px; }
   .pal-list { display: flex; flex-direction: column; gap: 3px; }
   .pal-btn { width: 100%; background: #1e1f22; border: 1px solid #393b40; color: #e5e7eb; padding: 5px 6px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pal-btn:hover { background: #3574f0; border-color: #3574f0; color: #fff; }
 
-  main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
   .tabs { height: 36px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 6px; overflow-x: auto; }
-  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: auto; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 10px 18px; overflow: auto; }
 
-  /* VISOR MÁS ANCHO Y PROPORCIONAL */
   .phone { width: min(360px, 100%); height: min(600px, 100%); background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
   .screen { flex: 1; background: #000; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
   .topbar { height: 42px; background: #1d4ed8; color: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 700; font-size: 13px; gap: 8px; }
-  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #f8fafc; }
+  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #5b8db8; }
   .canvas.pad-on { padding: 10px; gap: 8px; }
-  .el-item { width: 100%; cursor: pointer; }
+  .el-item { width: 100%; cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
   .el-item.el-wrap { width: auto; align-self: flex-start; }
   .el-item.el-full { flex: 1; height: 100%; display: flex; flex-direction: column; }
-  .el-selected { outline: 2px dashed #3574f0; outline-offset: -2px; }
+  .el-selected { outline: 2px dashed #ffffff; outline-offset: -3px; }
+
+  .wv-box { flex: 1; min-height: 180px; width: 100%; background: #5b8db8; color: #16202a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; }
+  .wv-main { font-size: 13px; font-weight: 700; }
+  .wv-sub { font-size: 10px; opacity: .78; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* INSPECTOR FLOTANTE CON SLIDER HORIZONTAL */
+  .float-sheet { position: fixed; left: 10px; right: 10px; bottom: 10px; max-width: 580px; margin: 0 auto; background: #f3f4f6; color: #111827; border-radius: 18px 18px 14px 14px; box-shadow: 0 14px 36px rgba(0,0,0,.55); border: 1px solid #d1d5db; padding: 10px 12px 12px; z-index: 45; display: flex; flex-direction: column; gap: 8px; }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-id { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+  .sheet-id select { background: #e5e7eb; color: #111827; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; width: auto; margin: 0; }
+  .sheet-actions { display: flex; gap: 6px; }
+  .icon-btn { background: transparent; border: 0; color: #1f2937; font-size: 15px; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+  .icon-btn:hover { background: #e5e7eb; }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; }
+  .chip { background: #e5e7eb; color: #374151; border: 0; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .chip.active { background: #c7dcfb; color: #1e3a8a; }
+
+  .slider-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .slider-strip::-webkit-scrollbar { height: 4px; }
+  .slider-strip::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  .tile { flex: 0 0 84px; scroll-snap-align: start; background: #e5e7eb; color: #1f2937; border: 0; border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.15; }
+  .tile span:first-child { font-size: 16px; }
+  .tile.accent { background: #c7dcfb; color: #1e3a8a; }
+
+  .sheet-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px; }
+  .sheet-fields label { font-size: 10px; font-weight: 700; color: #4b5563; display: flex; flex-direction: column; gap: 2px; }
+  .sheet-fields input, .sheet-fields select { background: #f9fafb; color: #111827; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px; font-size: 11px; margin: 0; width: 100%; }
 
   textarea { flex: 1; background: #111317; color: #93c5fd; border: 0; padding: 12px; font-family: monospace; font-size: 12px; resize: none; outline: none; }
-  .card { background: #1e1f22; border: 1px solid #393b40; border-radius: 8px; padding: 6px; font-size: 10px; }
-  input[type="text"], input[type="color"], select { width: 100%; background: #111317; border: 1px solid #393b40; color: #fff; padding: 4px; border-radius: 5px; margin-top: 2px; font-size: 10px; }
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
   .modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: #2b2d30; border: 1px solid #393b40; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
-  .log { height: 56px; background: #16171a; border-top: 1px solid #393b40; padding: 5px 10px; font-family: monospace; font-size: 10px; color: #4ade80; overflow-y: auto; }
-  @media (max-width: 600px) { aside { width: 112px; } .stage { padding: 6px; } }
+  .log { height: 48px; background: #16171a; border-top: 1px solid #393b40; padding: 5px 10px; font-family: monospace; font-size: 10px; color: #4ade80; overflow-y: auto; }
+  @media (max-width: 600px) { aside { width: 110px; } .stage { padding: 6px; } .sheet-fields { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -98,19 +122,6 @@
       <button class="btn" onclick="togglePad()" id="btn-pad">Padding: OFF</button>
       <button class="btn" style="background:#7f1d1d;" onclick="clearAll()">Limpiar</button>
     </div>
-
-    <div class="card" style="margin-top:4px;">
-      <div style="font-weight:700;color:#fff;margin-bottom:3px;">Propiedades</div>
-      <div id="no-sel" style="color:#6b7280;">Tocá un elemento</div>
-      <div id="sel-props" class="hidden" style="display:flex;flex-direction:column;gap:4px;">
-        <label>ID <input type="text" id="p-id" oninput="updateSel('id', this.value)"></label>
-        <label>Texto / URL <input type="text" id="p-text" oninput="updateSel('text', this.value)"></label>
-        <label>Ancho <select id="p-w" onchange="updateSel('widthMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
-        <label>Alto <select id="p-h" onchange="updateSel('heightMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
-        <label>Color <input type="color" id="p-color" oninput="updateSel('color', this.value)"></label>
-        <button class="btn" style="background:#991b1b;" onclick="deleteSel()">Borrar</button>
-      </div>
-    </div>
   </aside>
 
   <main>
@@ -138,6 +149,49 @@
   </main>
 </div>
 
+<!-- INSPECTOR FLOTANTE CON SLIDER HORIZONTAL -->
+<div class="float-sheet hidden" id="float-inspector">
+  <div class="sheet-top">
+    <div class="sheet-id">
+      <span>▣</span>
+      <select id="float-select" onchange="selectById(this.value)"></select>
+    </div>
+    <div class="sheet-actions">
+      <button class="icon-btn" title="Borrar" onclick="deleteSel()">🗑</button>
+      <button class="icon-btn" title="Guardar" onclick="saveToBridge();log('Guardado en puente');">💾</button>
+      <button class="icon-btn" title="Cerrar" onclick="closeInspector()">✕</button>
+    </div>
+  </div>
+  <div class="chip-row">
+    <button class="chip active" id="chip-basic" onclick="setInspTab('basic')">Basic</button>
+    <button class="chip" id="chip-recent" onclick="setInspTab('recent')">Recent</button>
+    <button class="chip" id="chip-event" onclick="setInspTab('event')">Event</button>
+  </div>
+  <div class="slider-strip" id="prop-slider">
+    <button class="tile" onclick="cycleType()"><span>⇄</span><span>Convert</span></button>
+    <button class="tile" onclick="toggleWidthMode()"><span>|↔|</span><span>Width</span></button>
+    <button class="tile" onclick="cycleHeightMode()"><span>↕</span><span>Height</span></button>
+    <button class="tile" onclick="cyclePadding()"><span>✥</span><span>Padding</span></button>
+    <button class="tile" onclick="cycleGravity()"><span>⬚</span><span>Layout gravity</span></button>
+    <button class="tile" onclick="cycleWeight()"><span>▥</span><span>Weight</span></button>
+    <button class="tile" onclick="cycleBgResource()"><span>▦</span><span>Background resource</span></button>
+    <button class="tile" onclick="focusColor()"><span>🎨</span><span>Background color</span></button>
+    <button class="tile" onclick="cycleRotate()"><span>↻</span><span>Rotate</span></button>
+    <button class="tile" onclick="cycleAlpha()"><span>💧</span><span>Alpha</span></button>
+    <button class="tile" onclick="cycleTx()"><span>←→</span><span>TranslationX</span></button>
+    <button class="tile" onclick="cycleTy()"><span>↓</span><span>TranslationY</span></button>
+    <button class="tile accent" onclick="toggleMoreFields()"><span>•••</span><span>See All</span></button>
+  </div>
+  <div class="sheet-fields hidden" id="float-fields">
+    <label>ID<input type="text" id="p-id" oninput="updateSel('id', this.value)"></label>
+    <label>Texto / URL<input type="text" id="p-text" oninput="updateSel('text', this.value)"></label>
+    <label>Width<select id="p-w" onchange="updateSel('widthMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
+    <label>Height<select id="p-h" onchange="updateSel('heightMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
+    <label>Color<input type="color" id="p-color" oninput="updateSel('color', this.value)"></label>
+    <label>Etiqueta<select id="p-label" onchange="showIdLabel = this.value === 'id'; render(false);"><option value="type">WebView</option><option value="id">webview1</option></select></label>
+  </div>
+</div>
+
 <div class="modal-bg hidden" id="pro-bg">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -158,6 +212,9 @@ let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', prima
 let pro = { borde: { color: '#393b40', radio: 20 }, assets: [], libs: [], sha1: '', customXml: null, customKt: null };
 let padOn = false;
 let counter = 1;
+let inspectorOpen = false;
+let showMoreFields = false;
+let showIdLabel = false;
 
 function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
 
@@ -169,6 +226,7 @@ function loadFromBridge() {
   const targetId = qId || puenteId;
   const found = projects.find(p => p.id === targetId) || projects[0];
   if (found) state = { ...state, ...JSON.parse(JSON.stringify(found)) };
+  if (state.elements?.length) state.selectedId = state.elements[0].id;
   render();
 }
 
@@ -195,23 +253,47 @@ function setMode(mode) {
 function addEl(type) {
   counter++;
   const full = type === 'VideoView' || type === 'WebView';
+  const id = type === 'WebView' && !state.elements.some(e => e.id === 'webview1')
+    ? 'webview1'
+    : (type === 'VideoView' && !state.elements.some(e => e.id === 'videoview1') ? 'videoview1' : type.toLowerCase() + counter);
   state.elements.push({
-    id: type === 'VideoView' && !state.elements.some(e => e.id === 'videoview1') ? 'videoview1' : type.toLowerCase() + counter,
+    id,
     type,
     text: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : (type === 'WebView' ? 'file:///android_asset/index.html' : type),
-    color: type === 'Button' ? state.primaryColor : '#1f2937',
+    color: type === 'Button' ? state.primaryColor : '#5b8db8',
     widthMode: ['TextView', 'CheckBox', 'RadioButton', 'Switch', 'CircleView'].includes(type) ? 'wrap_content' : 'match_parent',
-    heightMode: full ? 'match_parent' : 'wrap_content'
+    heightMode: full ? 'match_parent' : 'wrap_content',
+    padding: 0, gravity: 'center', weight: 0, bgResource: 'none', rotate: 0, alpha: 1, tx: 0, ty: 0
   });
-  state.selectedId = state.elements[state.elements.length - 1].id;
+  state.selectedId = id;
+  inspectorOpen = true;
   if (full) { state.showHeader = false; padOn = false; }
   saveToBridge(); render();
 }
 
-function clearAll() { state.elements = []; state.selectedId = null; saveToBridge(); render(); }
-function updateSel(k, v) { const el = state.elements.find(x => x.id === state.selectedId); if (!el) return; el[k] = v; if (k === 'id') state.selectedId = v; saveToBridge(); render(false); }
-function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = null; saveToBridge(); render(); }
-function toggleRun() { state.isRunning = !state.isRunning; document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run'; render(); }
+function getSel() { return state.elements.find(x => x.id === state.selectedId); }
+function clearAll() { state.elements = []; state.selectedId = null; inspectorOpen = false; saveToBridge(); render(); }
+function selectById(id) { state.selectedId = id; inspectorOpen = true; render(); }
+function closeInspector() { inspectorOpen = false; document.getElementById('float-inspector').classList.add('hidden'); }
+function setInspTab(t) { ['basic','recent','event'].forEach(k => document.getElementById('chip-'+k).classList.toggle('active', k === t)); if (t === 'event') openJava(); }
+function toggleMoreFields() { showMoreFields = !showMoreFields; document.getElementById('float-fields').classList.toggle('hidden', !showMoreFields); }
+
+function cycleType() { const el = getSel(); if (!el) return; const order = ['WebView', 'VideoView', 'Button', 'TextView']; el.type = order[(order.indexOf(el.type) + 1) % order.length]; saveToBridge(); render(); log('Convert → ' + el.type); }
+function toggleWidthMode() { const el = getSel(); if (!el) return; el.widthMode = el.widthMode === 'match_parent' ? 'wrap_content' : 'match_parent'; saveToBridge(); render(); log('Width → ' + el.widthMode); }
+function cycleHeightMode() { const el = getSel(); if (!el) return; el.heightMode = el.heightMode === 'match_parent' ? 'wrap_content' : 'match_parent'; saveToBridge(); render(); log('Height → ' + el.heightMode); }
+function cyclePadding() { const el = getSel(); if (!el) return; const vals = [0, 8, 16, 24]; el.padding = vals[(vals.indexOf(el.padding || 0) + 1) % vals.length]; saveToBridge(); render(); log('Padding → ' + el.padding + 'dp'); }
+function cycleGravity() { const el = getSel(); if (!el) return; const vals = ['center', 'flex-start', 'flex-end']; el.gravity = vals[(vals.indexOf(el.gravity || 'center') + 1) % vals.length]; saveToBridge(); render(); log('Gravity → ' + el.gravity); }
+function cycleWeight() { const el = getSel(); if (!el) return; el.weight = ((el.weight || 0) + 1) % 4; saveToBridge(); render(); log('Weight → ' + el.weight); }
+function cycleBgResource() { const el = getSel(); if (!el) return; const vals = ['none', 'rounded', 'outline']; el.bgResource = vals[(vals.indexOf(el.bgResource || 'none') + 1) % vals.length]; saveToBridge(); render(); log('BgResource → ' + el.bgResource); }
+function focusColor() { showMoreFields = true; document.getElementById('float-fields').classList.remove('hidden'); document.getElementById('p-color')?.click(); }
+function cycleRotate() { const el = getSel(); if (!el) return; el.rotate = ((el.rotate || 0) + 90) % 360; saveToBridge(); render(); log('Rotate → ' + el.rotate + '°'); }
+function cycleAlpha() { const el = getSel(); if (!el) return; const vals = [1, 0.75, 0.5, 0.25]; el.alpha = vals[(vals.indexOf(el.alpha ?? 1) + 1) % vals.length]; saveToBridge(); render(); log('Alpha → ' + el.alpha); }
+function cycleTx() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.tx = vals[(vals.indexOf(el.tx || 0) + 1) % vals.length]; saveToBridge(); render(); log('TranslationX → ' + el.tx); }
+function cycleTy() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.ty = vals[(vals.indexOf(el.ty || 0) + 1) % vals.length]; saveToBridge(); render(); log('TranslationY → ' + el.ty); }
+
+function updateSel(k, v) { const el = getSel(); if (!el) return; el[k] = v; if (k === 'id') state.selectedId = v; saveToBridge(); render(false); }
+function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = state.elements[0]?.id || null; if (!state.selectedId) inspectorOpen = false; saveToBridge(); render(); }
+function toggleRun() { state.isRunning = !state.isRunning; if (state.isRunning) inspectorOpen = false; document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run'; render(); }
 
 function buildXml() {
   const tags = { LinearH: 'LinearLayout', LinearV: 'LinearLayout', ScrollH: 'HorizontalScrollView', ScrollV: 'ScrollView', TextView: 'TextView', EditText: 'EditText', Button: 'Button', ImageView: 'ImageView', CircleView: 'de.hdodenhof.circleimageview.CircleImageView', Spinner: 'Spinner', CheckBox: 'CheckBox', RadioButton: 'RadioButton', Switch: 'Switch', SliderH: 'SeekBar', SliderV: 'SeekBar', ProgressBar: 'ProgressBar', ListView: 'ListView', WebView: 'WebView', VideoView: 'VideoView', CalendarView: 'CalendarView' };
@@ -245,27 +327,45 @@ function render(updateInputs = true) {
     const full = el.heightMode === 'match_parent';
     const d = document.createElement('div');
     d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
-    d.onclick = () => { if (state.isRunning && el.type === 'Button') { alert('Toast: ' + el.text); return; } state.selectedId = el.id; render(); };
+    d.style.padding = (el.padding || 0) + 'px';
+    d.style.opacity = el.alpha ?? 1;
+    d.style.transform = `translate(${el.tx || 0}px, ${el.ty || 0}px) rotate(${el.rotate || 0}deg)`;
+    if (el.weight) d.style.flex = String(el.weight);
+    d.onclick = () => {
+      if (state.isRunning && el.type === 'Button') { alert('Toast: ' + el.text); return; }
+      state.selectedId = el.id;
+      inspectorOpen = true;
+      render();
+    };
     if (el.type === 'VideoView') d.innerHTML = `<video src="${el.text}" style="width:100%;height:100%;object-fit:cover;background:#000;" controls playsinline></video>`;
-    else if (el.type === 'WebView') d.innerHTML = `<div style="flex:1;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:12px;">WebView: ${el.text}</div>`;
+    else if (el.type === 'WebView') {
+      const label = showIdLabel ? el.id : 'WebView';
+      const extraStyle = el.bgResource === 'rounded' ? 'border-radius:16px;' : (el.bgResource === 'outline' ? 'border:2px solid #fff;' : '');
+      d.innerHTML = `<div class="wv-box" style="background:${el.color || '#5b8db8'};align-items:${el.gravity || 'center'};${extraStyle}"><div class="wv-main">${label}</div><div class="wv-sub">${el.text || 'webview1'}</div></div>`;
+    }
     else if (el.type === 'Button') d.innerHTML = `<button style="width:100%;padding:10px;border:0;border-radius:8px;background:${el.color};color:#fff;font-weight:600;">${el.text}</button>`;
     else if (el.type === 'CircleView') d.innerHTML = `<div style="width:68px;height:68px;border-radius:999px;background:${el.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin:4px;">Circle</div>`;
     else if (el.type === 'Spinner') d.innerHTML = `<select style="background:#fff;color:#111;padding:8px;"><option>${el.text} ▾</option></select>`;
     else if (el.type === 'SliderH') d.innerHTML = `<input type="range" min="0" max="100" value="50" style="width:100%;">`;
     else if (el.type === 'SliderV') d.innerHTML = `<div style="height:80px;display:flex;align-items:center;"><input type="range" style="transform:rotate(-90deg);width:70px;"></div>`;
-    else d.innerHTML = `<div style="padding:8px;color:${el.color};font-size:12px;">${el.type}: ${el.text}</div>`;
+    else d.innerHTML = `<div style="padding:8px;color:#fff;font-size:12px;text-align:center;">${el.type}: ${el.text}</div>`;
     canvas.appendChild(d);
   });
 
-  const sel = state.elements.find(x => x.id === state.selectedId);
-  document.getElementById('no-sel').classList.toggle('hidden', !!sel);
-  document.getElementById('sel-props').classList.toggle('hidden', !sel);
-  if (sel && updateInputs) {
-    document.getElementById('p-id').value = sel.id;
-    document.getElementById('p-text').value = sel.text;
-    document.getElementById('p-w').value = sel.widthMode || 'match_parent';
-    document.getElementById('p-h').value = sel.heightMode || 'wrap_content';
-    document.getElementById('p-color').value = sel.color || '#1d4ed8';
+  const sel = getSel();
+  const sheet = document.getElementById('float-inspector');
+  sheet.classList.toggle('hidden', !sel || !inspectorOpen || state.isRunning);
+  if (sel) {
+    const fSel = document.getElementById('float-select');
+    fSel.innerHTML = state.elements.map(e => `<option value="${e.id}" ${e.id === sel.id ? 'selected' : ''}>${e.id}</option>`).join('');
+    if (updateInputs) {
+      document.getElementById('p-id').value = sel.id;
+      document.getElementById('p-text').value = sel.text;
+      document.getElementById('p-w').value = sel.widthMode || 'match_parent';
+      document.getElementById('p-h').value = sel.heightMode || 'wrap_content';
+      document.getElementById('p-color').value = sel.color || '#5b8db8';
+      document.getElementById('p-label').value = showIdLabel ? 'id' : 'type';
+    }
   }
   document.getElementById('v-xml').value = pro.customXml || buildXml();
   document.getElementById('v-kt').value = pro.customKt || buildKt();
@@ -277,7 +377,7 @@ function closePro() { document.getElementById('pro-bg').classList.add('hidden');
 function openIconLib() {
   const libs = ['androidx.media3:media3-exoplayer:1.11.2', 'com.google.firebase:firebase-auth:23.0.0', 'com.squareup.okhttp3:okhttp:4.12.0'];
   openPro('ICON / Borde / Libs / SHA-1', `
-    <div style="display:flex;gap:8px;"><label style="flex:1;">Borde <input type="color" id="b-col" value="${pro.borde.color}"></label><label style="flex:1;">Radio <input type="text" id="b-rad" value="${pro.borde.radio}"></label></div>
+    <div style="display:flex;gap:8px;"><label style="flex:1;">Borde <input type="color" id="b_col" value="${pro.borde.color}"></label><label style="flex:1;">Radio <input type="text" id="b_rad" value="${pro.borde.radio}"></label></div>
     <button class="btn btn-blue" onclick="pro.borde.color=b_col.value;pro.borde.radio=+b_rad.value||20;render();">Aplicar</button>
     ${libs.map(d => `<label style="display:flex;gap:6px;"><input type="checkbox" ${pro.libs.includes(d) ? 'checked' : ''} onchange="pro.libs=this.checked?[...new Set([...pro.libs,'${d}'])]:pro.libs.filter(x=>x!=='${d}')">${d}</label>`).join('')}
     <div style="display:flex;gap:6px;"><input type="text" id="sha1-v" value="${pro.sha1}" placeholder="SHA-1"><button class="btn btn-green" onclick="genSha1()">Gen</button></div>
@@ -286,7 +386,7 @@ function openIconLib() {
 async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; }
 function openAssets() { openPro('Assets', `<input type="file" multiple onchange="addAssets(event)"><div>${pro.assets.map(a => a.name).join(', ') || 'Sin assets'}</div>`); }
 async function addAssets(e) { for (const f of [...e.target.files]) pro.assets.push({ name: f.name, text: await f.text() }); openAssets(); }
-function openJava() { openPro('Java Op', `<textarea id="j-in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;closePro();">Inyectar</button>`); }
+function openJava() { openPro('Java Op', `<textarea id="j_in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;closePro();">Inyectar</button>`); }
 
 async function ensureZip() {
   if (window.JSZip) return true;
