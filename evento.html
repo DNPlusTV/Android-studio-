@@ -1,1 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNPlus Builder · Eventos</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #1e1f22; color: #e5e7eb; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .hidden { display: none !important; }
+  .btn { background: #393b40; color: #fff; border: 0; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn-blue { background: #3574f0; }
+  .btn-green { background: #57965c; }
 
+  header { height: 52px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; gap: 8px; flex-shrink: 0; }
+  .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hdr-title { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-sub { font-size: 10px; color: #9ca3af; }
+
+  .toolbar { background: #25272b; border-bottom: 1px solid #393b40; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .row { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+  select { background: #1e1f22; color: #fff; border: 1px solid #4b5563; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; outline: none; }
+
+  .ev-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .ev-chip { background: #393b40; color: #e5e7eb; border: 0; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .ev-chip.active { background: #3574f0; color: #fff; }
+
+  .code-area { flex: 1; width: 100%; background: #111317; color: #93c5fd; border: 0; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; resize: none; outline: none; }
+
+  footer { background: #2b2d30; border-top: 1px solid #393b40; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #9ca3af; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <button class="btn" onclick="goBack()">←</button>
+    <div style="min-width:0;">
+      <div class="hdr-title">Eventos</div>
+      <div class="hdr-sub" id="proj-name">Proyecto</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button class="btn" onclick="insertSnippet()">+ Plantilla</button>
+    <button class="btn btn-green" onclick="saveCurrentEvent(true)">💾 Guardar</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="row">
+    <span style="font-size:11px;font-weight:700;color:#9ca3af;">Componente:</span>
+    <select id="target-select" onchange="changeTarget(this.value)"></select>
+    <button class="btn btn-blue" onclick="syncToMainActivity()">⚡ Inyectar a MainActivity.kt</button>
+  </div>
+  <div class="ev-chips" id="ev-chips"></div>
+</div>
+
+<textarea class="code-area" id="ev-editor" spellcheck="false" oninput="markDirty()" placeholder="Escribí la lógica del evento aquí..."></textarea>
+
+<footer>
+  <span id="ev-status">Listo</span>
+  <span id="ev-count">0 líneas</span>
+</footer>
+
+<script>
+const PROJECTS_KEY = 'dnplus_sketchware_projects_v2';
+const PUENTE_KEY = 'dnplus_puente_activo';
+const EDITOR_PAGE = './DDNPlus_pantalla-editor.html';
+
+const EVENTS = [
+  { id: 'onCreate', label: 'onCreate' },
+  { id: 'onResume', label: 'onResume' },
+  { id: 'onPause', label: 'onPause' },
+  { id: 'onClick', label: 'onClick' },
+  { id: 'onBackPressed', label: 'onBackPressed' },
+  { id: 'onPageFinished', label: 'onPageFinished' },
+  { id: 'onError', label: 'onError' }
+];
+
+let projects = [];
+let project = null;
+let targetId = 'Activity';
+let currentEvent = 'onCreate';
+let dirty = false;
+
+function loadProject() {
+  try { projects = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]'); } catch { projects = []; }
+  const params = new URLSearchParams(location.search);
+  const qProj = params.get('project');
+  const qTarget = params.get('target');
+  let puenteId = null;
+  try { puenteId = JSON.parse(localStorage.getItem(PUENTE_KEY) || 'null')?.projectId; } catch (_) {}
+  const foundId = qProj || puenteId;
+  project = projects.find(p => p.id === foundId) || projects[0] || { id: 'default', appName: 'DNPlus TV', packageName: 'com.dnplustv', elements: [], events: {}, pro: {} };
+  if (!project.events || typeof project.events !== 'object') project.events = {};
+
+  document.getElementById('proj-name').textContent = project.appName || 'Proyecto';
+
+  const targets = ['Activity', ...(project.elements || []).map(e => e.id)];
+  const sel = document.getElementById('target-select');
+  sel.innerHTML = [...new Set(targets)].map(t => `<option value="${t}">${t}</option>`).join('');
+
+  targetId = qTarget && [...sel.options].some(o => o.value === qTarget) ? qTarget : 'Activity';
+  sel.value = targetId;
+
+  renderChips();
+  loadEditor();
+}
+
+function renderChips() {
+  const box = document.getElementById('ev-chips');
+  box.innerHTML = EVENTS.map(ev => {
+    const hasCode = Boolean((project.events?.[targetId]?.[ev.id] || '').trim());
+    const active = ev.id === currentEvent ? 'active' : '';
+    return `<button class="ev-chip ${active}" onclick="selectEvent('${ev.id}')">${ev.label}${hasCode ? ' •' : ''}</button>`;
+  }).join('');
+}
+
+function loadEditor() {
+  const code = project.events?.[targetId]?.[currentEvent] ?? defaultSnippet(targetId, currentEvent);
+  document.getElementById('ev-editor').value = code;
+  dirty = false;
+  updateStats('Cargado ' + targetId + '.' + currentEvent);
+}
+
+function defaultSnippet(target, ev) {
+  if (ev === 'onCreate' && target === 'Activity') {
+    return `// Inicio de Activity\nwebview1.settings.javaScriptEnabled = true\nwebview1.loadUrl("file:///android_asset/index.html")`;
+  }
+  if (ev === 'onClick') {
+    return `// Click en ${target}\nToast.makeText(this, "${target} presionado", Toast.LENGTH_SHORT).show()`;
+  }
+  if (ev === 'onBackPressed') {
+    return `if (webview1.canGoBack()) webview1.goBack() else super.onBackPressed()`;
+  }
+  return `// ${target}.${ev}`;
+}
+
+function selectEvent(evId) {
+  saveCurrentEvent(false);
+  currentEvent = evId;
+  renderChips();
+  loadEditor();
+}
+
+function changeTarget(newTarget) {
+  saveCurrentEvent(false);
+  targetId = newTarget;
+  renderChips();
+  loadEditor();
+}
+
+function markDirty() {
+  dirty = true;
+  updateStats('Cambios sin guardar');
+}
+
+function updateStats(msg) {
+  const val = document.getElementById('ev-editor').value || '';
+  const lines = val ? val.split('\n').length : 0;
+  document.getElementById('ev-status').textContent = msg;
+  document.getElementById('ev-count').textContent = lines + (lines === 1 ? ' línea' : ' líneas');
+}
+
+function saveCurrentEvent(notify) {
+  if (!project.events[targetId]) project.events[targetId] = {};
+  project.events[targetId][currentEvent] = document.getElementById('ev-editor').value;
+
+  const idx = projects.findIndex(p => p.id === project.id);
+  if (idx >= 0) projects[idx] = project; else projects.unshift(project);
+  try {
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+    localStorage.setItem(PUENTE_KEY, JSON.stringify({ projectId: project.id, updatedAt: Date.now() }));
+  } catch (_) {}
+  dirty = false;
+  renderChips();
+  if (notify) updateStats('Guardado en proyecto');
+}
+
+function insertSnippet() {
+  const ta = document.getElementById('ev-editor');
+  const snippet = `\n// Helper DNPlus\nfun openAsset(name: String) {\n  webview1.loadUrl("file:///android_asset/" + name)\n}`;
+  ta.value += snippet;
+  markDirty();
+}
+
+function syncToMainActivity() {
+  saveCurrentEvent(false);
+  const pkg = project.packageName || 'com.dnplustv';
+  const blocks = Object.entries(project.events).map(([comp, evMap]) => {
+    const inner = Object.entries(evMap)
+      .filter(([, code]) => (code || '').trim())
+      .map(([evName, code]) => `    // ${comp}.${evName}\n${code.split('\n').map(l => '    ' + l).join('\n')}`)
+      .join('\n\n');
+    return inner ? `  // Componente: ${comp}\n${inner}` : '';
+  }).filter(Boolean).join('\n\n');
+
+  project.pro = project.pro || {};
+  project.pro.customKt = `package ${pkg}\n\nimport android.os.Bundle\nimport android.widget.Toast\nimport androidx.appcompat.app.AppCompatActivity\n\nclass MainActivity : AppCompatActivity() {\n  override fun onCreate(savedInstanceState: Bundle?) {\n    super.onCreate(savedInstanceState)\n    setContentView(R.layout.activity_main)\n\n${blocks || '    // Sin eventos'}\n  }\n}`;
+  saveCurrentEvent(false);
+  updateStats('Inyectado en MainActivity.kt');
+}
+
+function goBack() {
+  if (dirty) saveCurrentEvent(false);
+  const q = project?.id ? `?project=${encodeURIComponent(project.id)}` : '';
+  location.href = `${EDITOR_PAGE}${q}`;
+}
+
+loadProject();
+</script>
+</body>
+</html>
