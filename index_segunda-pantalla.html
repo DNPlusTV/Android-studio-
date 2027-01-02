@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Android Studio - Programador Visual de Apps (Pro v7.3 + Puente)</title>
+    <title>Android Studio - Programador Visual de Apps (Pro v7.3)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -56,9 +56,6 @@
         </div>
 
         <div class="flex items-center space-x-1.5 shrink-0">
-            <button onclick="openProjectWizardModal()" class="flex items-center space-x-1 bg-purple-700 hover:bg-purple-600 text-white px-2.5 py-1 rounded text-xs font-medium transition" title="Paso 1: Crear / configurar proyecto en el puente">
-                <i class="fa-solid fa-wand-magic-sparkles"></i><span class="hidden sm:inline">Crear Proyecto</span>
-            </button>
             <button onclick="runApp()" id="btn-run" class="flex items-center space-x-1 bg-[#57965c] hover:bg-[#49824e] text-white px-2.5 py-1 rounded text-xs font-medium transition">
                 <i class="fa-solid fa-play"></i><span>Run</span>
             </button>
@@ -81,78 +78,6 @@
             </button>
         </div>
     </header>
-
-    <!-- MODAL PUENTE: CREAR PROYECTO (ICON, NOMBRE, COLORES, BORDE) -->
-    <div id="wizard-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
-        <div class="w-full max-w-md bg-[#2b2d30] border border-[#393b40] rounded-2xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-[#393b40] pb-3">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-bridge text-purple-400 text-lg"></i>
-                    <div>
-                        <h2 class="text-sm font-bold text-white">Puente · Crear Proyecto</h2>
-                        <p class="text-[11px] text-gray-400">Definí ICON, nombre, colores y borde → Pasá al editor</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeProjectWizardModal()" class="text-gray-400 hover:text-white text-sm">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="bg-[#1e1f22] border border-[#393b40] rounded-xl p-3 space-y-3">
-                <div class="flex items-center gap-3">
-                    <div id="wiz-icon-box" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-2xl shrink-0 overflow-hidden" style="background:#4f46e5;">
-                        <i id="wiz-icon-fa" class="fa-brands fa-android"></i>
-                        <img id="wiz-icon-img" src="" alt="ICON" class="hidden w-full h-full object-cover">
-                    </div>
-                    <div class="flex-1 space-y-1.5">
-                        <label class="block text-[11px] text-gray-400">Subir ICON</label>
-                        <input type="file" id="wiz-icon-file" accept="image/*" onchange="handleWizardIconUpload(event)" class="w-full text-[11px] text-gray-300">
-                        <button type="button" onclick="clearWizardIcon()" class="text-[10px] px-2 py-0.5 rounded bg-[#393b40] hover:bg-[#4e5157] text-white">Usar pack</button>
-                    </div>
-                </div>
-                <div id="wiz-pack-grid" class="grid grid-cols-5 gap-1.5"></div>
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-                <div>
-                    <label class="block text-gray-400 mb-1">Nombre de la App</label>
-                    <input type="text" id="wiz-name" class="w-full bg-[#1e1f22] border border-[#393b40] rounded-lg px-3 py-2 text-white outline-none">
-                </div>
-                <div>
-                    <label class="block text-gray-400 mb-1">Package Name</label>
-                    <input type="text" id="wiz-pkg" class="w-full bg-[#1e1f22] border border-[#393b40] rounded-lg px-3 py-2 text-white font-mono-code text-[11px] outline-none">
-                </div>
-            </div>
-
-            <div class="bg-[#1e1f22] border border-[#393b40] rounded-xl p-3 space-y-2.5 text-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-gray-300">Color principal</span>
-                    <input type="color" id="wiz-color" oninput="syncWizardPreview()" class="w-10 h-7 bg-transparent border-0 cursor-pointer">
-                </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-gray-300">Color de borde</span>
-                    <input type="color" id="wiz-borde-color" oninput="syncWizardPreview()" class="w-10 h-7 bg-transparent border-0 cursor-pointer">
-                </div>
-                <div class="flex items-center justify-between gap-3">
-                    <span class="text-gray-300">Radio borde: <strong id="wiz-lbl-radio">12</strong>px</span>
-                    <input type="range" id="wiz-radio" min="0" max="28" oninput="syncWizardPreview()" class="w-36 accent-[#3574f0]">
-                </div>
-                <label class="flex items-center gap-2 text-gray-300 cursor-pointer pt-1">
-                    <input type="checkbox" id="wiz-header" class="accent-[#3574f0]">
-                    <span>Mostrar cabecera en el simulador</span>
-                </label>
-            </div>
-
-            <div class="flex gap-2 pt-1">
-                <button type="button" onclick="saveWizardOnly()" class="flex-1 py-2.5 rounded-xl bg-[#393b40] hover:bg-[#4e5157] text-white text-xs font-semibold">
-                    Guardar puente
-                </button>
-                <button type="button" onclick="applyWizardToEditor()" class="flex-[1.5] py-2.5 rounded-xl bg-[#3574f0] hover:bg-[#2a5ec4] text-white text-xs font-semibold">
-                    Pasar a editar App →
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- ÁREA DE TRABAJO -->
     <div class="flex-1 flex overflow-hidden">
@@ -227,6 +152,7 @@
                     </div>
                 </div>
 
+                <!-- VISTAS CARGADAS -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="text-[11px] uppercase tracking-wider text-gray-400 font-bold">Vistas Cargadas</h3>
@@ -238,6 +164,8 @@
 
             <!-- PESTAÑA PROYECTO -->
             <div id="panel-project" class="hidden flex-1 overflow-y-auto p-3 text-xs space-y-3">
+
+                <!-- GUARDAR PROYECTO DENTRO DE LA APP -->
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-emerald-700/60 space-y-2">
                     <div class="text-[11px] font-bold text-emerald-400 uppercase flex items-center justify-between">
                         <span>Guardar Proyecto en la App</span>
@@ -254,6 +182,7 @@
                     <div id="saved-projects-list" class="space-y-1 text-[10px]"></div>
                 </div>
 
+                <!-- IDENTIDAD + ICON + COLOR PICKER -->
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-[#393b40] space-y-2">
                     <div class="text-[11px] font-bold text-white uppercase flex items-center justify-between">
                         <span>Identidad &amp; ICON</span>
@@ -283,6 +212,7 @@
                     </div>
                 </div>
 
+                <!-- ASSETS: SUBIR O PEGAR CÓDIGO -->
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-[#393b40] space-y-2">
                     <div class="text-[11px] font-bold text-green-400 uppercase">Assets (Subir o Pegar Código)</div>
                     <input type="file" id="asset-file-input" multiple accept=".html,.htm,.css,.js,.json,.m3u,.m3u8,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp3,.mp4,.txt,.xml"
@@ -297,6 +227,7 @@
                     <div id="assets-list" class="space-y-1 text-[10px] text-gray-300"></div>
                 </div>
 
+                <!-- LIBRERÍAS OPCIONALES + FILA LOCAL + SHA-1 -->
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-[#393b40] space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-cyan-400 uppercase">Librerías (Opcionales)</span>
@@ -324,6 +255,7 @@
                     </div>
                 </div>
 
+                <!-- DESCARGAS -->
                 <div class="bg-[#1e1f22] p-2.5 rounded border border-[#393b40] space-y-1.5">
                     <div class="text-[11px] font-bold text-gray-400 uppercase mb-1">Descargas</div>
                     <button onclick="downloadApkPackage()" class="w-full text-left px-2 py-1.5 rounded bg-[#3574f0] hover:bg-[#2a5ec4] text-white font-medium">
@@ -428,7 +360,7 @@
                     <button onclick="clearLog()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-trash-can"></i> Limpiar</button>
                 </div>
                 <div id="logcat-console" class="flex-1 p-2 font-mono-code text-[11px] overflow-y-auto space-y-1 text-gray-300">
-                    <div class="text-green-400">[INFO] Builder v7.3 + Puente listo: tocá "Crear Proyecto" o empezá directo en el editor.</div>
+                    <div class="text-green-400">[INFO] Builder v7.3 listo: Importador ZIP de Sketchware, guardado completo (XML/Kotlin/Manifest), semáforo de cambios y vista previa grande.</div>
                 </div>
             </div>
         </main>
@@ -478,6 +410,7 @@
                         <input type="text" id="prop-text" oninput="updateSelectedProp('text', this.value)" class="w-full bg-[#1e1f22] border border-[#393b40] rounded px-2 py-1 text-white outline-none">
                     </div>
 
+                    <!-- WIDTH / HEIGHT / LAYOUT GRAVITY ESTILO SKETCHWARE -->
                     <div id="size-gravity-group" class="space-y-2 border-t border-[#393b40] pt-2">
                         <div>
                             <label class="block text-gray-400 mb-1">Width</label>
@@ -554,6 +487,7 @@
                         </div>
                     </div>
 
+                    <!-- EVENTO JAVA -> OPERADOR JAVA -->
                     <div class="border-t border-[#393b40] pt-3 space-y-2 bg-[#1e1f22] p-2.5 rounded border border-blue-800/50">
                         <div class="flex items-center justify-between">
                             <span class="text-[11px] font-bold text-sky-400 uppercase">Evento Java</span>
@@ -593,7 +527,6 @@
 
     <script>
         const STORAGE_KEY = 'dnplus_android_builder_projects_v7';
-        const PUENTE_KEY = 'dnplus_puente_activo';
         const ICON_PACK = [
             { id: 'android', label: 'Android', fa: 'fa-brands fa-android', bg: '#3ddc84' },
             { id: 'radio', label: 'Radio', fa: 'fa-solid fa-radio', bg: '#e11d48' },
@@ -622,7 +555,6 @@
             iconPackId: 'android',
             iconBg: '#4f46e5',
             customIconDataUrl: '',
-            borde: { color: '#393b40', grosor: 1, radio: 28 },
             assets: [],
             localLibs: [],
             selectedLibs: [],
@@ -634,151 +566,11 @@
                 { id: 'btnSaludar', type: 'Button', text: 'Presionar Botón', color: '#4f46e5', widthMode: 'match_parent', width: 260, heightMode: 'wrap_content', height: 48, gravity: [], action: '¡Botón presionado con éxito!' }
             ]
         };
-        let wizardDraft = null;
         let idCounter = 1;
         let customXmlOverride = null;
         let customKotlinOverride = null;
         let customManifestOverride = null;
         let hasUnsavedChanges = false;
-
-        // PUENTE INTEGRADO
-        function leerPuenteProyecto() {
-            try {
-                const raw = localStorage.getItem(PUENTE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch { return null; }
-        }
-        function guardarPuenteProyecto(datos) {
-            const payload = { ...(leerPuenteProyecto() || {}), ...datos, actualizado: new Date().toLocaleTimeString() };
-            try { localStorage.setItem(PUENTE_KEY, JSON.stringify(payload)); } catch (_) {}
-            return payload;
-        }
-        function aplicarPuenteInicial() {
-            const puente = leerPuenteProyecto();
-            if (!puente) return;
-            appState.appName = puente.appName || appState.appName;
-            appState.packageName = puente.packageName || appState.packageName;
-            appState.primaryColor = puente.primaryColor || appState.primaryColor;
-            appState.iconPackId = puente.iconPackId || appState.iconPackId;
-            appState.iconBg = puente.iconBg || appState.primaryColor;
-            appState.customIconDataUrl = puente.customIconDataUrl || '';
-            if (typeof puente.showHeader === 'boolean') appState.showHeader = puente.showHeader;
-            if (puente.borde) appState.borde = { ...appState.borde, ...puente.borde };
-        }
-        function applyBorderToSimulator() {
-            const screen = document.getElementById('android-screen');
-            if (!screen || !appState.borde) return;
-            screen.style.border = `${Number(appState.borde.grosor || 0)}px solid ${appState.borde.color || '#393b40'}`;
-            screen.style.borderRadius = `${Number(appState.borde.radio ?? 28)}px`;
-        }
-
-        // MODAL CREAR PROYECTO (PASO 1)
-        function openProjectWizardModal() {
-            wizardDraft = {
-                appName: appState.appName,
-                packageName: appState.packageName,
-                primaryColor: appState.primaryColor,
-                iconPackId: appState.iconPackId,
-                iconBg: appState.iconBg,
-                customIconDataUrl: appState.customIconDataUrl,
-                showHeader: appState.showHeader,
-                borde: { ...(appState.borde || { color: '#393b40', grosor: 1, radio: 28 }) }
-            };
-            document.getElementById('wiz-name').value = wizardDraft.appName;
-            document.getElementById('wiz-pkg').value = wizardDraft.packageName;
-            document.getElementById('wiz-color').value = wizardDraft.primaryColor;
-            document.getElementById('wiz-borde-color').value = wizardDraft.borde.color;
-            document.getElementById('wiz-radio').value = wizardDraft.borde.radio;
-            document.getElementById('wiz-header').checked = wizardDraft.showHeader;
-            syncWizardPreview();
-            const modal = document.getElementById('wizard-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-        function closeProjectWizardModal() {
-            const modal = document.getElementById('wizard-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-        function syncWizardPreview() {
-            if (!wizardDraft) return;
-            wizardDraft.primaryColor = document.getElementById('wiz-color').value;
-            wizardDraft.borde.color = document.getElementById('wiz-borde-color').value;
-            wizardDraft.borde.radio = Number(document.getElementById('wiz-radio').value || 12);
-            if (!wizardDraft.customIconDataUrl) wizardDraft.iconBg = wizardDraft.primaryColor;
-            document.getElementById('wiz-lbl-radio').innerText = String(wizardDraft.borde.radio);
-
-            const box = document.getElementById('wiz-icon-box');
-            const fa = document.getElementById('wiz-icon-fa');
-            const img = document.getElementById('wiz-icon-img');
-            const pack = ICON_PACK.find(p => p.id === wizardDraft.iconPackId) || ICON_PACK[0];
-            box.style.background = wizardDraft.iconBg || wizardDraft.primaryColor;
-            box.style.border = `1px solid ${wizardDraft.borde.color}`;
-            box.style.borderRadius = `${wizardDraft.borde.radio}px`;
-            if (wizardDraft.customIconDataUrl) {
-                fa.classList.add('hidden'); img.src = wizardDraft.customIconDataUrl; img.classList.remove('hidden');
-            } else {
-                img.classList.add('hidden'); fa.className = pack.fa; fa.classList.remove('hidden');
-            }
-
-            document.getElementById('wiz-pack-grid').innerHTML = ICON_PACK.map(p => {
-                const active = !wizardDraft.customIconDataUrl && wizardDraft.iconPackId === p.id;
-                return `<button type="button" onclick="selectWizardPack('${p.id}','${p.bg}')" class="h-8 rounded-lg text-white text-xs border ${active ? 'border-white ring-2 ring-[#3574f0]' : 'border-[#393b40]'}" style="background:${p.bg}"><i class="${p.fa}"></i></button>`;
-            }).join('');
-        }
-        function selectWizardPack(id, bg) {
-            wizardDraft.customIconDataUrl = '';
-            wizardDraft.iconPackId = id;
-            wizardDraft.iconBg = bg;
-            wizardDraft.primaryColor = bg;
-            document.getElementById('wiz-color').value = bg;
-            syncWizardPreview();
-        }
-        async function handleWizardIconUpload(e) {
-            const f = e.target.files?.[0];
-            if (!f || !wizardDraft) return;
-            wizardDraft.customIconDataUrl = await readFileAsDataUrl(f);
-            syncWizardPreview();
-        }
-        function clearWizardIcon() {
-            if (!wizardDraft) return;
-            wizardDraft.customIconDataUrl = '';
-            document.getElementById('wiz-icon-file').value = '';
-            syncWizardPreview();
-        }
-        function collectWizardPayload() {
-            return {
-                appName: (document.getElementById('wiz-name').value || 'MiPrimeraApp').trim(),
-                packageName: (document.getElementById('wiz-pkg').value || 'com.dnplus.miprimeraapp').trim(),
-                primaryColor: document.getElementById('wiz-color').value,
-                iconPackId: wizardDraft?.iconPackId || 'android',
-                iconBg: wizardDraft?.iconBg || document.getElementById('wiz-color').value,
-                customIconDataUrl: wizardDraft?.customIconDataUrl || '',
-                showHeader: document.getElementById('wiz-header').checked,
-                borde: { color: document.getElementById('wiz-borde-color').value, grosor: 1, radio: Number(document.getElementById('wiz-radio').value || 12) }
-            };
-        }
-        function saveWizardOnly() {
-            guardarPuenteProyecto(collectWizardPayload());
-            showToast('Puente guardado');
-        }
-        function applyWizardToEditor() {
-            const p = collectWizardPayload();
-            guardarPuenteProyecto(p);
-            appState.appName = p.appName;
-            appState.packageName = p.packageName;
-            appState.primaryColor = p.primaryColor;
-            appState.iconPackId = p.iconPackId;
-            appState.iconBg = p.iconBg;
-            appState.customIconDataUrl = p.customIconDataUrl;
-            appState.showHeader = p.showHeader;
-            appState.borde = { ...p.borde };
-            applyStateToInputs();
-            markDirtyState(true);
-            closeProjectWizardModal();
-            logMessage(`Proyecto pasado desde el puente al editor: ${appState.appName}`, 'success');
-            showToast('Listo para editar');
-        }
 
         function markDirtyState(dirty) {
             hasUnsavedChanges = !!dirty;
@@ -789,6 +581,7 @@
                 ? 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0'
                 : 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
         }
+
         function togglePreviewFullscreen() {
             const frame = document.querySelector('#view-design .phone-frame');
             const btn = document.getElementById('btn-toggle-big-preview');
@@ -798,6 +591,7 @@
             if (btn) btn.innerHTML = isBig ? '<i class="fa-solid fa-compress mr-1"></i>Normal' : '<i class="fa-solid fa-expand mr-1"></i>Vista grande';
             showToast(isBig ? 'Vista previa grande activada' : 'Vista previa normal');
         }
+
         function sanitizeId(raw) {
             const clean = String(raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '_');
             if (!clean) return `view_${idCounter}`;
@@ -814,6 +608,7 @@
             const parts = raw.split('.').filter(Boolean);
             return parts.length >= 2 ? parts.join('.') : `com.dnplus.${(appState.appName || 'miapp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'miapp'}`;
         }
+
         function normalizeElementLayout(el) {
             if (!el.widthMode) el.widthMode = el.type === 'TextView' ? 'wrap_content' : 'match_parent';
             if (!el.width) el.width = 240;
@@ -821,14 +616,20 @@
             if (!el.height) el.height = el.type === 'WebView' ? 320 : el.type === 'VideoView' ? 200 : 48;
             if (!Array.isArray(el.gravity)) el.gravity = [];
         }
+
         function toggleSelectedGravity(checkbox) {
             const el = appState.elements.find(e => e.id === appState.selectedId);
             if (!el) return;
             normalizeElementLayout(el);
-            if (checkbox.checked) { if (!el.gravity.includes(checkbox.value)) el.gravity.push(checkbox.value); }
-            else el.gravity = el.gravity.filter(g => g !== checkbox.value);
-            markDirtyState(true); renderAll(false);
+            if (checkbox.checked) {
+                if (!el.gravity.includes(checkbox.value)) el.gravity.push(checkbox.value);
+            } else {
+                el.gravity = el.gravity.filter(g => g !== checkbox.value);
+            }
+            markDirtyState(true);
+            renderAll(false);
         }
+
         function resolveDimXml(mode, customDp, fallback) {
             if (mode === 'match_parent' || mode === 'wrap_content') return mode;
             if (mode === 'custom') return `${Number(customDp || 200)}dp`;
@@ -836,9 +637,11 @@
         }
 
         window.onload = () => {
-            aplicarPuenteInicial();
-            applyStateToInputs();
+            renderIconPack();
+            renderIconPreview();
+            renderLibsChecklist();
             renderSavedProjectsList();
+            renderAll();
             renderAssets();
             updateSha1Badge();
             markDirtyState(false);
@@ -854,45 +657,70 @@
         function clearLog() { document.getElementById('logcat-console').innerHTML = ''; }
         function showToast(msg) {
             const toast = document.getElementById('android-toast');
-            toast.innerText = msg; toast.classList.remove('hidden');
+            toast.innerText = msg;
+            toast.classList.remove('hidden');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
         }
+
         function switchLeftTab(tab) {
             document.getElementById('panel-palette').classList.toggle('hidden', tab !== 'palette');
             document.getElementById('panel-project').classList.toggle('hidden', tab !== 'project');
-            document.getElementById('tab-palette').className = tab === 'palette' ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30' : 'flex-1 py-2 text-gray-400 hover:text-white';
-            document.getElementById('tab-project').className = tab === 'project' ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30' : 'flex-1 py-2 text-gray-400 hover:text-white';
+            document.getElementById('tab-palette').className = tab === 'palette'
+                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30'
+                : 'flex-1 py-2 text-gray-400 hover:text-white';
+            document.getElementById('tab-project').className = tab === 'project'
+                ? 'flex-1 py-2 text-white border-b-2 border-[#3574f0] bg-[#393b40]/30'
+                : 'flex-1 py-2 text-gray-400 hover:text-white';
         }
+
         function switchCenterMode(mode) {
             ['design', 'xml', 'kotlin', 'manifest'].forEach(m => {
                 document.getElementById(`view-${m}`).classList.toggle('hidden', m !== mode);
                 const btn = document.getElementById(`btn-mode-${m}`);
-                btn.className = m === mode ? 'px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition' : 'px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition';
+                btn.className = m === mode
+                    ? 'px-3 py-1 rounded bg-[#3574f0] text-white font-medium transition'
+                    : 'px-3 py-1 rounded text-gray-300 hover:bg-[#393b40] transition';
             });
-            document.getElementById('active-file-label').innerText = mode === 'design' ? 'activity_main.xml' : mode === 'xml' ? 'activity_main.xml' : mode === 'kotlin' ? 'MainActivity.kt' : 'AndroidManifest.xml';
+            document.getElementById('active-file-label').innerText =
+                mode === 'design' ? 'activity_main.xml' : mode === 'xml' ? 'activity_main.xml' : mode === 'kotlin' ? 'MainActivity.kt' : 'AndroidManifest.xml';
             if (mode === 'xml') generateXML();
             if (mode === 'kotlin') generateKotlin();
             if (mode === 'manifest') document.getElementById('manifest-editor').value = generateManifest();
         }
+
         function toggleSimHeader(checked) {
             appState.showHeader = checked;
             document.getElementById('sim-header-wrap').classList.toggle('hidden', !checked);
             markDirtyState(true);
         }
 
+        // GUARDADO COMPLETO (UI + XML + KOTLIN + MANIFEST)
         function buildFullSnapshot() {
-            return { state: JSON.parse(JSON.stringify(appState)), overrides: { xml: customXmlOverride, kotlin: customKotlinOverride, manifest: customManifestOverride } };
+            return {
+                state: JSON.parse(JSON.stringify(appState)),
+                overrides: {
+                    xml: customXmlOverride,
+                    kotlin: customKotlinOverride,
+                    manifest: customManifestOverride
+                }
+            };
         }
         function restoreFullSnapshot(payload) {
             if (!payload) return;
             const snap = payload.state ? payload.state : payload;
             appState = { ...appState, ...snap };
             const ov = payload.overrides || {};
-            customXmlOverride = ov.xml ?? null; customKotlinOverride = ov.kotlin ?? null; customManifestOverride = ov.manifest ?? null;
-            applyStateToInputs(); markDirtyState(false);
+            customXmlOverride = ov.xml ?? null;
+            customKotlinOverride = ov.kotlin ?? null;
+            customManifestOverride = ov.manifest ?? null;
+            applyStateToInputs();
+            markDirtyState(false);
         }
-        function getSavedProjects() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+
+        function getSavedProjects() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+        }
         function saveProjectToAppStorage() {
             const name = (document.getElementById('save-slot-name').value || appState.appName || 'Proyecto').trim();
             const list = getSavedProjects();
@@ -901,54 +729,93 @@
             if (idx >= 0) list[idx] = entry; else list.unshift(entry);
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-                renderSavedProjectsList(); markDirtyState(false);
-                logMessage(`Proyecto guardado: "${name}"`, 'success'); showToast(`Guardado: ${name}`);
-            } catch { showToast('Memoria llena: usá Guardar (.json)'); }
+                renderSavedProjectsList();
+                markDirtyState(false);
+                logMessage(`Proyecto guardado (incluye XML/Kotlin/Manifest): "${name}"`, 'success');
+                showToast(`Guardado en la app: ${name}`);
+            } catch (err) {
+                logMessage('Memoria local llena: exportá el proyecto como .json o quitá assets pesados.', 'error');
+                showToast('Memoria llena: usá Guardar (.json)');
+            }
         }
         function loadProjectFromAppStorage(name) {
             const entry = getSavedProjects().find(p => p.name === name);
             if (!entry) return;
-            restoreFullSnapshot(entry.bundle || entry.state); showToast(`Cargado: ${name}`);
+            restoreFullSnapshot(entry.bundle || entry.state);
+            logMessage(`Proyecto cargado desde la app: "${name}"`, 'success');
+            showToast(`Cargado: ${name}`);
         }
         function deleteProjectFromAppStorage(name) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(getSavedProjects().filter(p => p.name !== name)));
+            const list = getSavedProjects().filter(p => p.name !== name);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
             renderSavedProjectsList();
         }
         function renderSavedProjectsList() {
             const list = getSavedProjects();
             document.getElementById('saved-projects-count').innerText = String(list.length);
-            document.getElementById('saved-projects-list').innerHTML = list.map(p => `
+            const box = document.getElementById('saved-projects-list');
+            box.innerHTML = list.map(p => `
                 <div class="flex items-center justify-between bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40] gap-1">
                     <button type="button" onclick="loadProjectFromAppStorage('${escapeKt(p.name)}')" class="truncate text-left text-emerald-300 hover:underline flex-1">${escapeXml(p.name)}</button>
                     <button type="button" onclick="deleteProjectFromAppStorage('${escapeKt(p.name)}')" class="text-red-400">x</button>
-                </div>`).join('') || '<div class="text-gray-500">Sin proyectos guardados</div>';
+                </div>
+            `).join('') || '<div class="text-gray-500">Sin proyectos guardados</div>';
         }
 
+        // IMPORTADOR ZIP DE SKETCHWARE / ANDROID
         async function importSketchwareZip(event) {
-            const file = event.target.files?.[0]; if (!file) return;
+            const file = event.target.files?.[0];
+            if (!file) return;
             try {
                 const zip = await JSZip.loadAsync(await file.arrayBuffer());
                 const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir);
-                const xmlPath = entries.find(p => /(?:^|\/)(?:res\/layout|layout)\/.*\.xml$/i.test(p)) || entries.find(p => /\.xml$/i.test(p) && !/AndroidManifest/i.test(p));
-                if (xmlPath) { customXmlOverride = await zip.files[xmlPath].async('string'); document.getElementById('xml-editor').value = customXmlOverride; }
-                const codePath = entries.find(p => /(MainActivity|activity_main).*\.(java|kt)$/i.test(p)) || entries.find(p => /\.(java|kt)$/i.test(p));
-                if (codePath) { customKotlinOverride = await zip.files[codePath].async('string'); document.getElementById('kotlin-editor').value = customKotlinOverride; }
+
+                const xmlPath = entries.find(p => /(?:^|\/)(?:res\/layout|layout)\/.*\.xml$/i.test(p))
+                    || entries.find(p => /\.xml$/i.test(p) && !/AndroidManifest/i.test(p));
+                if (xmlPath) {
+                    customXmlOverride = await zip.files[xmlPath].async('string');
+                    document.getElementById('xml-editor').value = customXmlOverride;
+                }
+
+                const codePath = entries.find(p => /(MainActivity|activity_main).*\.(java|kt)$/i.test(p))
+                    || entries.find(p => /\.(java|kt)$/i.test(p));
+                if (codePath) {
+                    customKotlinOverride = await zip.files[codePath].async('string');
+                    document.getElementById('kotlin-editor').value = customKotlinOverride;
+                }
+
                 const manifestPath = entries.find(p => /AndroidManifest\.xml$/i.test(p));
-                if (manifestPath) { customManifestOverride = await zip.files[manifestPath].async('string'); document.getElementById('manifest-editor').value = customManifestOverride; }
+                if (manifestPath) {
+                    customManifestOverride = await zip.files[manifestPath].async('string');
+                    document.getElementById('manifest-editor').value = customManifestOverride;
+                }
+
+                let assetCount = 0;
                 for (const p of entries) {
                     if (/\/assets\/.+/i.test(p) || /\/drawable[^/]*\/.+\.(png|jpg|jpeg|webp|svg)$/i.test(p)) {
                         const cleanName = p.split('/').pop().replace(/[^a-zA-Z0-9._-]/g, '_');
                         const isText = /\.(html?|css|js|json|txt|xml|m3u8?)$/i.test(cleanName);
-                        const item = isText ? { name: cleanName, isText: true, text: await zip.files[p].async('string'), dataUrl: '' } : { name: cleanName, isText: false, text: '', dataUrl: 'data:application/octet-stream;base64,' + await zip.files[p].async('base64') };
+                        const item = isText
+                            ? { name: cleanName, isText: true, text: await zip.files[p].async('string'), dataUrl: '' }
+                            : { name: cleanName, isText: false, text: '', dataUrl: 'data:application/octet-stream;base64,' + await zip.files[p].async('base64') };
                         const idx = appState.assets.findIndex(a => a.name === cleanName);
                         if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
+                        assetCount++;
                     }
                 }
+
                 const baseName = file.name.replace(/\.zip$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
                 if (baseName) appState.appName = baseName;
-                applyStateToInputs(); markDirtyState(true);
-                logMessage(`Importado ZIP: ${file.name}`, 'success'); showToast('ZIP cargado');
-            } catch (err) { logMessage(`Error ZIP: ${err.message}`, 'error'); } finally { event.target.value = ''; }
+                applyStateToInputs();
+                markDirtyState(true);
+                logMessage(`Importado ZIP: ${file.name} (XML: ${xmlPath || 'no'}, Código: ${codePath || 'no'}, Assets: ${assetCount})`, 'success');
+                showToast('ZIP cargado para editar');
+            } catch (err) {
+                logMessage(`Error al importar ZIP: ${err.message}`, 'error');
+                showToast('No se pudo leer el ZIP');
+            } finally {
+                event.target.value = '';
+            }
         }
 
         function applyStateToInputs() {
@@ -959,22 +826,24 @@
             document.getElementById('proj-color-picker').value = appState.primaryColor;
             document.getElementById('prop-app-color').value = appState.primaryColor;
             document.getElementById('prop-app-color-text').innerText = appState.primaryColor;
-            applyBorderToSimulator();
             renderIconPack(); renderIconPreview(); renderLibsChecklist(); renderAssets(); updateSha1Badge(); renderAll();
         }
+
         function syncProjectMeta() {
             appState.appName = document.getElementById('proj-name-input').value || 'MiApp';
             appState.packageName = document.getElementById('proj-pkg-input').value || 'com.dnplus.miapp';
             document.getElementById('prop-app-name').value = appState.appName;
             document.getElementById('prop-package-name').value = appState.packageName;
             document.getElementById('header-app-name').innerText = appState.appName;
-            markDirtyState(true); renderIconPreview(); renderAll(false);
+            markDirtyState(true);
+            renderIconPreview(); renderAll(false);
         }
         function syncColorFromProject(color) {
             appState.primaryColor = color; appState.iconBg = color;
             document.getElementById('prop-app-color').value = color;
             document.getElementById('prop-app-color-text').innerText = color;
-            markDirtyState(true); renderIconPreview(); renderAll(false);
+            markDirtyState(true);
+            renderIconPreview(); renderAll(false);
         }
         function updateAppConfig() {
             appState.appName = document.getElementById('prop-app-name').value || 'MiApp';
@@ -985,20 +854,34 @@
             document.getElementById('proj-color-picker').value = appState.primaryColor;
             document.getElementById('prop-app-color-text').innerText = appState.primaryColor;
             document.getElementById('header-app-name').innerText = appState.appName;
-            markDirtyState(true); renderAll(false);
+            markDirtyState(true);
+            renderAll(false);
         }
 
+        // ICON PACK
         function renderIconPack() {
-            document.getElementById('icon-pack-grid').innerHTML = ICON_PACK.map(item => {
+            const grid = document.getElementById('icon-pack-grid');
+            grid.innerHTML = ICON_PACK.map(item => {
                 const active = !appState.customIconDataUrl && appState.iconPackId === item.id;
-                return `<button type="button" title="${item.label}" onclick="selectIconPack('${item.id}','${item.bg}')" class="h-8 rounded-lg flex items-center justify-center text-white text-xs border ${active ? 'border-white ring-2 ring-[#3574f0]' : 'border-[#393b40]'}" style="background:${item.bg}"><i class="${item.fa}"></i></button>`;
+                return `<button type="button" title="${item.label}" onclick="selectIconPack('${item.id}','${item.bg}')"
+                    class="h-8 rounded-lg flex items-center justify-center text-white text-xs border ${active ? 'border-white ring-2 ring-[#3574f0]' : 'border-[#393b40]'}"
+                    style="background:${item.bg}"><i class="${item.fa}"></i></button>`;
             }).join('');
         }
         function selectIconPack(id, bg) { appState.customIconDataUrl = ''; appState.iconPackId = id; appState.iconBg = bg; markDirtyState(true); renderIconPack(); renderIconPreview(); }
         function clearCustomIcon() { appState.customIconDataUrl = ''; document.getElementById('icon-file-input').value = ''; markDirtyState(true); renderIconPack(); renderIconPreview(); }
-        async function handleIconUpload(e) { const file = e.target.files?.[0]; if (!file) return; appState.customIconDataUrl = await readFileAsDataUrl(file); markDirtyState(true); renderIconPack(); renderIconPreview(); }
+        async function handleIconUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            appState.customIconDataUrl = await readFileAsDataUrl(file);
+            markDirtyState(true);
+            renderIconPack(); renderIconPreview();
+        }
         function renderIconPreview() {
-            const box = document.getElementById('app-icon-preview'), faEl = document.getElementById('app-icon-fa'), imgEl = document.getElementById('app-icon-img'), badge = document.getElementById('topbar-icon-badge');
+            const box = document.getElementById('app-icon-preview');
+            const faEl = document.getElementById('app-icon-fa');
+            const imgEl = document.getElementById('app-icon-img');
+            const badge = document.getElementById('topbar-icon-badge');
             const pack = ICON_PACK.find(i => i.id === appState.iconPackId) || ICON_PACK[0];
             box.style.background = appState.iconBg || appState.primaryColor;
             if (appState.customIconDataUrl) {
@@ -1015,34 +898,73 @@
             return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="${appState.iconBg || pack.bg}"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="bold" font-size="${Math.round(size*0.26)}">${escapeXml(letter)}</text></svg>`;
         }
 
-        function startBlankScreen() { appState.elements = []; appState.selectedId = null; appState.showHeader = false; markDirtyState(true); renderAll(); }
-        function clearAllComponents() { appState.elements = []; appState.selectedId = null; markDirtyState(true); renderAll(); }
+        // PANTALLA VACÍA & VISTAS
+        function startBlankScreen() {
+            appState.elements = [];
+            appState.selectedId = null;
+            appState.showHeader = false;
+            markDirtyState(true);
+            logMessage('Pantalla vacía lista para empezar (sin cabecera).', 'success');
+            showToast('Pantalla vacía lista');
+            renderAll();
+        }
+        function clearAllComponents() {
+            appState.elements = []; appState.selectedId = null;
+            markDirtyState(true);
+            logMessage('Vistas descartadas.', 'error');
+            renderAll();
+        }
         function addComponent(type) {
             idCounter++;
-            const defaults = { TextView: 'Nuevo Texto', Button: 'Nuevo Botón', EditText: 'Campo de texto', Card: 'Tarjeta', VideoView: 'videoView1', WebView: 'webView1', LinearV: 'Linear V', LinearH: 'Linear H', SliderH: 'Slider H', SliderV: 'Slider V' };
+            const defaults = {
+                TextView: 'Nuevo Texto', Button: 'Nuevo Botón', EditText: 'Campo de texto',
+                Card: 'Tarjeta', VideoView: 'videoView1', WebView: 'webView1',
+                LinearV: 'Linear V', LinearH: 'Linear H', SliderH: 'Slider H', SliderV: 'Slider V'
+            };
             const firstHtml = appState.assets.find(a => /\.html?$/i.test(a.name));
             const el = {
-                id: sanitizeId(`${type.toLowerCase()}_${idCounter}`), type, text: defaults[type] || type,
+                id: sanitizeId(`${type.toLowerCase()}_${idCounter}`),
+                type,
+                text: defaults[type] || type,
                 color: type === 'Button' ? appState.primaryColor : '#1f2937',
-                widthMode: type === 'TextView' ? 'wrap_content' : 'match_parent', width: 260,
-                heightMode: (type === 'WebView' || type === 'VideoView') ? 'custom' : 'wrap_content', height: type === 'WebView' ? 320 : type === 'VideoView' ? 200 : 48,
-                gravity: [], action: type === 'Button' ? `Clic en ${type}_${idCounter}` : '',
-                videoUrl: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : '', loop: true,
-                webUrl: type === 'WebView' ? (firstHtml ? `file:///android_asset/${firstHtml.name}` : 'file:///android_asset/index.html') : '', jsEnabled: true,
+                widthMode: type === 'TextView' ? 'wrap_content' : 'match_parent',
+                width: 260,
+                heightMode: (type === 'WebView' || type === 'VideoView') ? 'custom' : 'wrap_content',
+                height: type === 'WebView' ? 320 : type === 'VideoView' ? 200 : 48,
+                gravity: [],
+                action: type === 'Button' ? `Clic en ${type}_${idCounter}` : '',
+                videoUrl: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : '',
+                loop: true,
+                webUrl: type === 'WebView' ? (firstHtml ? `file:///android_asset/${firstHtml.name}` : 'file:///android_asset/index.html') : '',
+                jsEnabled: true,
                 value: (type === 'SliderH' || type === 'SliderV') ? 50 : 0
             };
-            appState.elements.push(el); appState.selectedId = el.id; markDirtyState(true); renderAll();
+            appState.elements.push(el);
+            appState.selectedId = el.id;
+            markDirtyState(true);
+            renderAll();
         }
-        function deleteComponentById(id) { appState.elements = appState.elements.filter(e => e.id !== id); if (appState.selectedId === id) appState.selectedId = null; markDirtyState(true); renderAll(); }
+        function deleteComponentById(id) {
+            appState.elements = appState.elements.filter(e => e.id !== id);
+            if (appState.selectedId === id) appState.selectedId = null;
+            markDirtyState(true);
+            renderAll();
+        }
         function selectElement(id) { appState.selectedId = id; renderAll(); }
         function deleteSelected() { if (appState.selectedId) deleteComponentById(appState.selectedId); }
         function updateSelectedProp(prop, value) {
-            const el = appState.elements.find(e => e.id === appState.selectedId); if (!el) return;
-            if (prop === 'id') { const safe = sanitizeId(value); el.id = safe; appState.selectedId = safe; } else el[prop] = value;
-            markDirtyState(true); renderAll(prop === 'widthMode' || prop === 'heightMode');
+            const el = appState.elements.find(e => e.id === appState.selectedId);
+            if (!el) return;
+            if (prop === 'id') { const safe = sanitizeId(value); el.id = safe; appState.selectedId = safe; }
+            else el[prop] = value;
+            markDirtyState(true);
+            renderAll(prop === 'widthMode' || prop === 'heightMode');
         }
 
-        function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+        // ASSETS
+        function readFileAsDataUrl(file) {
+            return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+        }
         async function handleAssetUpload(e) {
             for (const file of [...(e.target.files || [])]) {
                 const isText = /\.(html?|css|js|json|m3u|m3u8|txt|xml|svg)$/i.test(file.name);
@@ -1054,7 +976,8 @@
                 if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
                 if (isText) { document.getElementById('asset-code-name').value = cleanName; document.getElementById('asset-code-editor').value = text; }
             }
-            markDirtyState(true); renderAssets(); e.target.value = '';
+            markDirtyState(true);
+            renderAssets(); e.target.value = '';
         }
         function saveAssetCode() {
             const nameRaw = (document.getElementById('asset-code-name').value || 'index.html').trim().replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -1063,27 +986,72 @@
             const item = { name: safeName, isText: true, text: code, dataUrl: 'data:text/html;charset=utf-8,' + encodeURIComponent(code) };
             const idx = appState.assets.findIndex(a => a.name === safeName);
             if (idx >= 0) appState.assets[idx] = item; else appState.assets.push(item);
-            markDirtyState(true); renderAssets(); renderAll(false); showToast(`Guardado: ${safeName}`);
+            markDirtyState(true);
+            renderAssets(); renderAll(false); showToast(`Guardado: ${safeName}`);
         }
-        function loadAssetIntoEditor(name) { const a = appState.assets.find(x => x.name === name); if (a && a.isText) { document.getElementById('asset-code-name').value = a.name; document.getElementById('asset-code-editor').value = a.text; } }
+        function loadAssetIntoEditor(name) {
+            const a = appState.assets.find(x => x.name === name);
+            if (a && a.isText) { document.getElementById('asset-code-name').value = a.name; document.getElementById('asset-code-editor').value = a.text; }
+        }
         function removeAsset(name) { appState.assets = appState.assets.filter(a => a.name !== name); markDirtyState(true); renderAssets(); }
         function renderAssets() {
-            document.getElementById('assets-list').innerHTML = appState.assets.map(a => `<div class="flex justify-between items-center bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40]"><span class="truncate cursor-pointer text-green-300" onclick="loadAssetIntoEditor('${escapeKt(a.name)}')">${escapeXml(a.name)}</span><button type="button" onclick="removeAsset('${escapeKt(a.name)}')" class="text-red-400 ml-1">x</button></div>`).join('');
+            document.getElementById('assets-list').innerHTML = appState.assets.map(a => `
+                <div class="flex justify-between items-center bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40]">
+                    <span class="truncate cursor-pointer text-green-300" onclick="loadAssetIntoEditor('${escapeKt(a.name)}')">${escapeXml(a.name)}</span>
+                    <button type="button" onclick="removeAsset('${escapeKt(a.name)}')" class="text-red-400 ml-1">x</button>
+                </div>`).join('');
         }
 
+        // LIBRERÍAS & SHA-1
         function renderLibsChecklist() {
             const all = [...OPTIONAL_LIBS, ...(appState.customLibs || []).map(dep => ({ label: dep, dep }))];
-            document.getElementById('libs-checklist').innerHTML = all.map(item => `<label class="flex items-center gap-1.5 bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40] cursor-pointer"><input type="checkbox" ${appState.selectedLibs.includes(item.dep) ? 'checked' : ''} onchange="toggleLib('${escapeKt(item.dep)}', this.checked)"><span class="truncate text-gray-200">${escapeXml(item.label)}</span></label>`).join('');
+            document.getElementById('libs-checklist').innerHTML = all.map(item => {
+                const checked = appState.selectedLibs.includes(item.dep);
+                return `<label class="flex items-center gap-1.5 bg-[#2b2d30] px-2 py-1 rounded border border-[#393b40] cursor-pointer">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleLib('${escapeKt(item.dep)}', this.checked)">
+                    <span class="truncate text-gray-200">${escapeXml(item.label)}</span>
+                </label>`;
+            }).join('');
         }
-        function toggleLib(dep, checked) { if (checked && !appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep); if (!checked) appState.selectedLibs = appState.selectedLibs.filter(d => d !== dep); markDirtyState(true); }
-        function addCustomLibrary() { const inp = document.getElementById('lib-input'); const dep = (inp.value || '').trim(); if (!dep) return; if (!appState.customLibs.includes(dep)) appState.customLibs.push(dep); if (!appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep); inp.value = ''; markDirtyState(true); renderLibsChecklist(); }
-        async function digestSha1(buf) { const hash = await crypto.subtle.digest('SHA-1', buf); return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); }
-        async function handleLocalLibSha1(e) { const file = e.target.files?.[0]; if (!file) return; document.getElementById('sha1-input').value = await digestSha1(await file.arrayBuffer()); }
-        async function generateSha1FromAlias() { const seed = (document.getElementById('sha1-input').value || appState.packageName || 'dnplus').trim(); document.getElementById('sha1-input').value = await digestSha1(new TextEncoder().encode(seed)); }
-        async function copySha1() { const val = (document.getElementById('sha1-input').value || appState.sha1 || '').trim(); if (!val) return showToast('Sin SHA-1'); try { await navigator.clipboard.writeText(val); showToast('SHA-1 copiado'); } catch { showToast('No se pudo copiar'); } }
-        function pasteSha1IntoApp() { const val = (document.getElementById('sha1-input').value || '').trim(); if (!val) return showToast('Pegá o generá SHA-1'); appState.sha1 = val; markDirtyState(true); updateSha1Badge(); showToast('SHA-1 guardado'); }
+        function toggleLib(dep, checked) {
+            if (checked && !appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep);
+            if (!checked) appState.selectedLibs = appState.selectedLibs.filter(d => d !== dep);
+            markDirtyState(true);
+        }
+        function addCustomLibrary() {
+            const inp = document.getElementById('lib-input'); const dep = (inp.value || '').trim();
+            if (!dep) return;
+            if (!appState.customLibs.includes(dep)) appState.customLibs.push(dep);
+            if (!appState.selectedLibs.includes(dep)) appState.selectedLibs.push(dep);
+            inp.value = ''; markDirtyState(true); renderLibsChecklist();
+        }
+        async function digestSha1(buf) {
+            const hash = await crypto.subtle.digest('SHA-1', buf);
+            return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':');
+        }
+        async function handleLocalLibSha1(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            const sha = await digestSha1(await file.arrayBuffer());
+            document.getElementById('sha1-input').value = sha;
+            logMessage(`SHA-1 (${file.name}): ${sha}`, 'success');
+        }
+        async function generateSha1FromAlias() {
+            const seed = (document.getElementById('sha1-input').value || appState.packageName || 'dnplus').trim();
+            document.getElementById('sha1-input').value = await digestSha1(new TextEncoder().encode(seed));
+        }
+        async function copySha1() {
+            const val = (document.getElementById('sha1-input').value || appState.sha1 || '').trim();
+            if (!val) return showToast('Sin SHA-1');
+            try { await navigator.clipboard.writeText(val); showToast('SHA-1 copiado'); } catch { showToast('No se pudo copiar'); }
+        }
+        function pasteSha1IntoApp() {
+            const val = (document.getElementById('sha1-input').value || '').trim();
+            if (!val) return showToast('Pegá o generá SHA-1');
+            appState.sha1 = val; markDirtyState(true); updateSha1Badge(); showToast('SHA-1 guardado en la app');
+        }
         function updateSha1Badge() { document.getElementById('sha1-saved-badge').innerText = appState.sha1 ? `Guardado en app: ${appState.sha1}` : 'Guardado en app: ninguno'; }
 
+        // RENDER
         function renderAll(updateInputs = true) {
             document.getElementById('app-title-display').innerText = appState.appName;
             document.getElementById('header-app-name').innerText = appState.appName;
@@ -1091,7 +1059,6 @@
             document.getElementById('app-statusbar').style.backgroundColor = appState.primaryColor;
             document.getElementById('toggle-header-sim').checked = appState.showHeader;
             document.getElementById('sim-header-wrap').classList.toggle('hidden', !appState.showHeader);
-            applyBorderToSimulator();
 
             const canvas = document.getElementById('screen-canvas');
             canvas.innerHTML = '';
@@ -1104,10 +1071,17 @@
                 else if (el.gravity.includes('right')) alignCls = 'self-end';
                 else if (el.gravity.includes('left')) alignCls = 'self-start';
                 else if (el.widthMode === 'wrap_content') alignCls = 'self-start';
+
                 wrap.className = `design-element p-1 rounded ${alignCls} ${isSel ? 'design-selected' : ''}`;
                 if (el.widthMode === 'custom') wrap.style.width = `${Math.min(Math.max(Number(el.width || 240), 40), 280)}px`;
                 else if (el.widthMode === 'match_parent') wrap.style.width = '100%';
-                wrap.onclick = (e) => { e.stopPropagation(); if (appState.isRunning && el.type === 'Button') showToast(el.action || 'OK'); else if (!appState.isRunning) selectElement(el.id); };
+
+                wrap.onclick = (e) => {
+                    e.stopPropagation();
+                    if (appState.isRunning && el.type === 'Button') showToast(el.action || 'OK');
+                    else if (!appState.isRunning) selectElement(el.id);
+                };
+
                 const h = el.heightMode === 'match_parent' ? 460 : Number(el.height || 180);
                 if (el.type === 'TextView') wrap.innerHTML = `<p style="color:${el.color}" class="text-base font-medium">${escapeXml(el.text)}</p>`;
                 else if (el.type === 'Button') wrap.innerHTML = `<button type="button" style="background-color:${el.color}" class="w-full py-2.5 px-4 text-white text-sm font-medium rounded-lg shadow">${escapeXml(el.text)}</button>`;
@@ -1123,7 +1097,11 @@
                 canvas.appendChild(wrap);
             });
 
-            document.getElementById('component-tree').innerHTML = appState.elements.map(el => `<div class="flex items-center justify-between px-2 py-1 rounded ${el.id === appState.selectedId ? 'bg-[#3574f0] text-white' : 'hover:bg-[#393b40] text-gray-300'}"><span class="cursor-pointer truncate" onclick="selectElement('${el.id}')">${el.type} · ${el.id}</span><button type="button" onclick="deleteComponentById('${el.id}')" class="text-red-300 hover:text-white ml-2"><i class="fa-solid fa-xmark"></i></button></div>`).join('') || '<div class="text-gray-500 text-center py-4">Pantalla vacía</div>';
+            document.getElementById('component-tree').innerHTML = appState.elements.map(el => `
+                <div class="flex items-center justify-between px-2 py-1 rounded ${el.id === appState.selectedId ? 'bg-[#3574f0] text-white' : 'hover:bg-[#393b40] text-gray-300'}">
+                    <span class="cursor-pointer truncate" onclick="selectElement('${el.id}')">${el.type} · ${el.id}</span>
+                    <button type="button" onclick="deleteComponentById('${el.id}')" class="text-red-300 hover:text-white ml-2"><i class="fa-solid fa-xmark"></i></button>
+                </div>`).join('') || '<div class="text-gray-500 text-center py-4">Pantalla vacía</div>';
 
             const sel = appState.elements.find(e => e.id === appState.selectedId);
             document.getElementById('no-selection').classList.toggle('hidden', !!sel);
@@ -1140,7 +1118,9 @@
                 document.getElementById('prop-height-mode').value = sel.heightMode;
                 document.getElementById('prop-height').value = sel.height || 180;
                 document.getElementById('height-group').classList.toggle('hidden', sel.heightMode !== 'custom');
-                document.querySelectorAll('#prop-gravity-checks input[type="checkbox"]').forEach(cb => { cb.checked = sel.gravity.includes(cb.value); });
+                document.querySelectorAll('#prop-gravity-checks input[type="checkbox"]').forEach(cb => {
+                    cb.checked = sel.gravity.includes(cb.value);
+                });
                 document.getElementById('prop-color').value = sel.color;
                 document.getElementById('prop-action').value = sel.action || '';
                 document.getElementById('prop-video-url').value = sel.videoUrl || '';
@@ -1156,55 +1136,119 @@
             generateXML(); generateKotlin(); document.getElementById('manifest-editor').value = generateManifest();
         }
 
-        function onManualXmlInput(val) { customXmlOverride = val; markDirtyState(true); }
-        function onManualCodeInput(kind, val) { if (kind === 'kotlin') customKotlinOverride = val; if (kind === 'manifest') customManifestOverride = val; markDirtyState(true); }
+        function onManualXmlInput(val) {
+            customXmlOverride = val;
+            markDirtyState(true);
+        }
+        function onManualCodeInput(kind, val) {
+            if (kind === 'kotlin') customKotlinOverride = val;
+            if (kind === 'manifest') customManifestOverride = val;
+            markDirtyState(true);
+        }
         function resetGeneratedCode(kind) {
             if (kind === 'kotlin') { customKotlinOverride = null; generateKotlin(); }
             if (kind === 'manifest') { customManifestOverride = null; document.getElementById('manifest-editor').value = generateManifest(); }
-            markDirtyState(true); showToast('Código regenerado');
+            markDirtyState(true);
+            showToast('Código regenerado desde el diseñador');
         }
         function xmlRemovePadding() {
             const ta = document.getElementById('xml-editor');
-            const updated = (ta.value || generateXML()).replace(/android:padding="[^"]*"/g, 'android:padding="0dp"').replace(/<ScrollView[^>]*>/g, '<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root_container" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">').replace(/<\/LinearLayout>\s*<\/ScrollView>/g, '</FrameLayout>');
-            customXmlOverride = updated; ta.value = updated; appState.showHeader = false; markDirtyState(true); renderAll(false);
+            const updated = (ta.value || generateXML())
+                .replace(/android:padding="[^"]*"/g, 'android:padding="0dp"')
+                .replace(/<ScrollView[^>]*>/g, '<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root_container" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">')
+                .replace(/<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="0dp">/g, '<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">')
+                .replace(/<\/LinearLayout>\s*<\/ScrollView>/g, '</FrameLayout>');
+            customXmlOverride = updated;
+            ta.value = updated;
+            appState.showHeader = false;
+            markDirtyState(true);
+            renderAll(false);
+            showToast('Padding quitado / Pantalla completa');
         }
         function xmlApplyColor(colorVal) {
             const ta = document.getElementById('xml-editor');
             let xml = ta.value || generateXML();
-            xml = /android:background="[^"]*"/.test(xml) ? xml.replace(/android:background="[^"]*"/, `android:background="${colorVal}"`) : xml.replace(/<(FrameLayout|ScrollView|LinearLayout)([^>]*)>/, `<$1$2 android:background="${colorVal}">`);
-            customXmlOverride = xml; ta.value = xml; markDirtyState(true);
+            if (/android:background="[^"]*"/.test(xml)) {
+                xml = xml.replace(/android:background="[^"]*"/, `android:background="${colorVal}"`);
+            } else {
+                xml = xml.replace(/<(FrameLayout|ScrollView|LinearLayout)([^>]*)>/, `<$1$2 android:background="${colorVal}">`);
+            }
+            customXmlOverride = xml;
+            ta.value = xml;
+            markDirtyState(true);
             const canvas = document.getElementById('screen-canvas');
             if (canvas) canvas.style.backgroundColor = (colorVal === '@android:color/transparent' || colorVal === 'none') ? 'transparent' : colorVal;
+            showToast(`Color XML: ${colorVal}`);
         }
         function xmlClearColors() {
             const ta = document.getElementById('xml-editor');
             const xml = (ta.value || generateXML()).replace(/\s*android:(background|backgroundTint|textColor)="[^"]*"/g, '');
-            customXmlOverride = xml; ta.value = xml; markDirtyState(true);
+            customXmlOverride = xml;
+            ta.value = xml;
+            markDirtyState(true);
+            const canvas = document.getElementById('screen-canvas');
+            if (canvas) canvas.style.backgroundColor = 'transparent';
+            showToast('Colores borrados del XML');
         }
-        function syncXmlToState() { customXmlOverride = document.getElementById('xml-editor').value; markDirtyState(true); showToast('XML aplicado'); }
-        function toggleJavaOperatorBox() { const box = document.getElementById('java-operator-box'); box.classList.toggle('hidden'); if (!box.classList.contains('hidden')) buildJavaOperatorSnippet(); }
+        function syncXmlToState() {
+            const ta = document.getElementById('xml-editor');
+            customXmlOverride = ta.value;
+            markDirtyState(true);
+            logMessage('XML manual aplicado para exportación APK.', 'success');
+            showToast('XML aplicado');
+        }
+        function toggleJavaOperatorBox() {
+            const box = document.getElementById('java-operator-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) buildJavaOperatorSnippet();
+        }
         function buildJavaOperatorSnippet() {
-            const sel = appState.elements.find(e => e.id === appState.selectedId), targetId = sel ? sel.id : 'view_1';
+            const sel = appState.elements.find(e => e.id === appState.selectedId);
+            const targetId = sel ? sel.id : 'view_1';
             const kind = document.getElementById('java-event-kind')?.value || 'operator';
             const evName = (document.getElementById('java-event-name')?.value || 'onEventoJava').replace(/[^a-zA-Z0-9_]/g, '') || 'onEventoJava';
             const pasted = (document.getElementById('java-paste-input')?.value || '').trim() || '// Código Java pegado aquí';
             const indented = pasted.split(/\r?\n/).map(l => '        ' + l).join('\n');
-            let code = kind === 'click' ? `findViewById(R.id.${targetId}).setOnClickListener(v -> {\n${indented}\n});` : kind === 'fullscreen' ? `public void ${evName}(View root) {\n${indented}\n}` : kind === 'bridge' ? `webView.addJavascriptInterface(new Object() {\n    @android.webkit.JavascriptInterface public void ${evName}(String url) { runOnUiThread(() -> {\n${indented}\n    }); }\n}, "AndroidVideoView");` : `public void ${evName}(Object data) {\n    runOnUiThread(() -> {\n${indented}\n    });\n}`;
-            document.getElementById('java-operator-output').value = code; return code;
+
+            let code = '';
+            if (kind === 'click') {
+                code = `findViewById(R.id.${targetId}).setOnClickListener(v -> {\n    // Evento: ${evName}\n${indented}\n});`;
+            } else if (kind === 'fullscreen') {
+                code = `public void ${evName}(View root) {\n    getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);\n    if (root != null) root.setPadding(0, 0, 0, 0);\n${indented}\n}`;
+            } else if (kind === 'bridge') {
+                code = `webView.addJavascriptInterface(new Object() {\n    @android.webkit.JavascriptInterface\n    public void ${evName}(String url) {\n        runOnUiThread(() -> {\n${indented}\n        });\n    }\n}, "AndroidVideoView");`;
+            } else {
+                code = `// Operador Java DNPlus (evento dentro de evento)\npublic void ${evName}(Object data) {\n    runOnUiThread(() -> {\n${indented}\n    });\n}`;
+            }
+            const out = document.getElementById('java-operator-output');
+            if (out) out.value = code;
+            return code;
         }
-        function clearJavaOperatorInputs() { document.getElementById('java-paste-input').value = ''; document.getElementById('java-operator-output').value = ''; }
+        function clearJavaOperatorInputs() {
+            const p = document.getElementById('java-paste-input');
+            const o = document.getElementById('java-operator-output');
+            if (p) p.value = '';
+            if (o) o.value = '';
+            showToast('Operador Java borrado');
+        }
         function injectJavaOperatorToMain() {
             const code = (document.getElementById('java-operator-output')?.value || buildJavaOperatorSnippet()).trim();
             const ktEditor = document.getElementById('kotlin-editor');
-            customKotlinOverride = `${customKotlinOverride || ktEditor.value || generateKotlin()}\n\n/* ${code} */\n`;
-            ktEditor.value = customKotlinOverride; markDirtyState(true); showToast('Inyectado en MainActivity.kt');
+            const base = customKotlinOverride || ktEditor.value || generateKotlin();
+            customKotlinOverride = `${base}\n\n/* ${code} */\n`;
+            ktEditor.value = customKotlinOverride;
+            markDirtyState(true);
+            showToast('Operador Java agregado a MainActivity.kt');
         }
 
         function generateXML() {
             const views = appState.elements.map(el => {
                 normalizeElementLayout(el);
-                const t = escapeXml(el.text), wXml = resolveDimXml(el.widthMode, el.width, 'wrap_content'), hXml = resolveDimXml(el.heightMode, el.height, 'wrap_content');
+                const t = escapeXml(el.text);
+                const wXml = resolveDimXml(el.widthMode, el.width, el.type === 'TextView' ? 'wrap_content' : 'match_parent');
+                const hXml = resolveDimXml(el.heightMode, el.height, el.type === 'TextView' ? 'wrap_content' : `${Number(el.height || 180)}dp`);
                 const gravAttr = el.gravity.length ? ` android:layout_gravity="${el.gravity.join('|')}"` : '';
+
                 if (el.type === 'TextView') return `    <TextView android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:text="${t}" android:textColor="${el.color}" android:textSize="18sp" />`;
                 if (el.type === 'Button') return `    <Button android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:text="${t}" android:backgroundTint="${el.color}" />`;
                 if (el.type === 'EditText') return `    <EditText android:id="@+id/${el.id}" android:layout_width="${wXml}" android:layout_height="${hXml}"${gravAttr} android:hint="${t}" />`;
@@ -1215,51 +1259,108 @@
             }).join('\n\n');
             if (customXmlOverride !== null) { document.getElementById('xml-editor').value = customXmlOverride; return customXmlOverride; }
             const xml = `<?xml version="1.0" encoding="utf-8"?>\n<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">\n    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">\n${views}\n    </LinearLayout>\n</ScrollView>`;
-            document.getElementById('xml-editor').value = xml; return xml;
+            document.getElementById('xml-editor').value = xml;
+            return xml;
         }
+
         function generateKotlin() {
-            const pkg = getSafePackage(), imports = new Set(['import android.os.Bundle', 'import androidx.appcompat.app.AppCompatActivity']), body = [];
+            const pkg = getSafePackage();
+            const imports = new Set(['import android.os.Bundle', 'import androidx.appcompat.app.AppCompatActivity']);
+            const body = [];
             appState.elements.forEach(el => {
-                if (el.type === 'Button') { imports.add('import android.widget.Button'); imports.add('import android.widget.Toast'); body.push(`        findViewById<Button>(R.id.${el.id}).setOnClickListener { Toast.makeText(this, "${escapeKt(el.action || 'OK')}", Toast.LENGTH_SHORT).show() }`); }
-                else if (el.type === 'WebView') { imports.add('import android.webkit.WebView'); imports.add('import android.webkit.WebViewClient'); body.push(`        findViewById<WebView>(R.id.${el.id}).apply { settings.javaScriptEnabled = ${el.jsEnabled !== false}; settings.domStorageEnabled = true; webViewClient = WebViewClient(); loadUrl("${escapeKt(el.webUrl || 'file:///android_asset/index.html')}") }`); }
-                else if (el.type === 'VideoView') { imports.add('import android.net.Uri'); imports.add('import android.widget.VideoView'); body.push(`        findViewById<VideoView>(R.id.${el.id}).apply { setVideoURI(Uri.parse("${escapeKt(el.videoUrl || '')}")); setOnPreparedListener { mp -> mp.isLooping = ${el.loop !== false}; start() } }`); }
+                if (el.type === 'Button') {
+                    imports.add('import android.widget.Button'); imports.add('import android.widget.Toast');
+                    body.push(`        findViewById<Button>(R.id.${el.id}).setOnClickListener { Toast.makeText(this, "${escapeKt(el.action || 'OK')}", Toast.LENGTH_SHORT).show() }`);
+                } else if (el.type === 'WebView') {
+                    imports.add('import android.webkit.WebView'); imports.add('import android.webkit.WebViewClient');
+                    const js = el.jsEnabled === false ? 'false' : 'true';
+                    body.push(`        findViewById<WebView>(R.id.${el.id}).apply { settings.javaScriptEnabled = ${js}; settings.domStorageEnabled = true; webViewClient = WebViewClient(); loadUrl("${escapeKt(el.webUrl || 'file:///android_asset/index.html')}") }`);
+                } else if (el.type === 'VideoView') {
+                    imports.add('import android.net.Uri'); imports.add('import android.widget.VideoView');
+                    const loop = el.loop === false ? 'false' : 'true';
+                    body.push(`        findViewById<VideoView>(R.id.${el.id}).apply { setVideoURI(Uri.parse("${escapeKt(el.videoUrl || '')}")); setOnPreparedListener { mp -> mp.isLooping = ${loop}; start() } }`);
+                }
             });
+            const noHdr = !appState.showHeader ? '        supportActionBar?.hide()\n' : '';
             if (customKotlinOverride !== null) { document.getElementById('kotlin-editor').value = customKotlinOverride; return customKotlinOverride; }
-            const kt = `package ${pkg}\n\n${[...imports].sort().join('\n')}\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n${!appState.showHeader ? '        supportActionBar?.hide()\n' : ''}${body.join('\n')}\n    }\n}\n`;
-            document.getElementById('kotlin-editor').value = kt; return kt;
+            const kt = `package ${pkg}\n\n${[...imports].sort().join('\n')}\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n${noHdr}${body.join('\n')}\n    }\n}\n`;
+            document.getElementById('kotlin-editor').value = kt;
+            return kt;
         }
+
         function generateManifest() {
             if (customManifestOverride !== null) return customManifestOverride;
-            return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:usesCleartextTraffic="true">\n        <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity>\n    </application>\n</manifest>\n`;
+            return `<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:allowBackup="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name" android:theme="@style/Theme.AppCompat.Light.NoActionBar" android:usesCleartextTraffic="true">\n        <activity android:name=".MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n`;
         }
-        function downloadBlankNoHeaderScreen() { downloadSingleFile('activity_blank_no_header.xml', `<?xml version="1.0" encoding="utf-8"?>\n<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"><WebView android:id="@+id/webViewBlank" android:layout_width="match_parent" android:layout_height="match_parent" /></FrameLayout>\n`, 'application/xml'); }
+
+        function downloadBlankNoHeaderScreen() {
+            downloadSingleFile('activity_blank_no_header.xml', `<?xml version="1.0" encoding="utf-8"?>\n<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">\n    <WebView android:id="@+id/webViewBlank" android:layout_width="match_parent" android:layout_height="match_parent" />\n</FrameLayout>\n`, 'application/xml');
+        }
         function runApp() { appState.isRunning = true; appState.selectedId = null; document.getElementById('btn-run').classList.add('hidden'); document.getElementById('btn-stop').classList.remove('hidden'); document.getElementById('btn-stop').classList.add('flex'); renderAll(); }
         function stopApp() { appState.isRunning = false; document.getElementById('btn-stop').classList.add('hidden'); document.getElementById('btn-stop').classList.remove('flex'); document.getElementById('btn-run').classList.remove('hidden'); renderAll(); }
-        function triggerBlobDownload(blob, filename) { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000); }
-        function downloadSingleFile(filename, content, mime) { triggerBlobDownload(new Blob([content], { type: `${mime};charset=utf-8` }), filename); }
-        function saveProjectJson() { const safeApp = (appState.appName || 'Proyecto').replace(/[^a-zA-Z0-9_-]/g, '_'); triggerBlobDownload(new Blob([JSON.stringify(buildFullSnapshot(), null, 2)], { type: 'application/json;charset=utf-8' }), `${safeApp}-proyecto.json`); markDirtyState(false); }
-        async function loadProjectJson(e) { const file = e.target.files?.[0]; if (!file) return; restoreFullSnapshot(JSON.parse(await file.text())); e.target.value = ''; }
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 2000);
+        }
+        function downloadSingleFile(filename, content, mime) { triggerBlobDownload(new Blob([content], { type: `${mime};charset=utf-8` }), filename); showToast(`Descargado: ${filename}`); }
+        function saveProjectJson() {
+            const safeApp = (appState.appName || 'Proyecto').replace(/[^a-zA-Z0-9_-]/g, '_');
+            triggerBlobDownload(new Blob([JSON.stringify(buildFullSnapshot(), null, 2)], { type: 'application/json;charset=utf-8' }), `${safeApp}-proyecto.json`);
+            markDirtyState(false);
+            showToast(`Exportado: ${safeApp}-proyecto.json`);
+        }
+        async function loadProjectJson(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            restoreFullSnapshot(JSON.parse(await file.text()));
+            e.target.value = '';
+            showToast('Proyecto JSON cargado');
+        }
 
         async function buildZipBlob(includeWorkflow = false) {
-            const pkg = getSafePackage(), pkgPath = pkg.replace(/\./g, '/'), safeApp = (appState.appName || 'MiPrimeraApp').replace(/[^a-zA-Z0-9_-]/g, '_');
-            const deps = ["    implementation 'androidx.core:core-ktx:1.13.1'", "    implementation 'androidx.appcompat:appcompat:1.7.0'", "    implementation 'com.google.android.material:material:1.12.0'", ...(appState.selectedLibs || []).map(d => `    implementation '${escapeKt(d)}'`)].join('\n');
+            const pkg = getSafePackage(); const pkgPath = pkg.replace(/\./g, '/');
+            const safeApp = (appState.appName || 'MiPrimeraApp').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const deps = [
+                "    implementation 'androidx.core:core-ktx:1.13.1'",
+                "    implementation 'androidx.appcompat:appcompat:1.7.0'",
+                "    implementation 'com.google.android.material:material:1.12.0'",
+                ...(appState.selectedLibs || []).map(d => `    implementation '${escapeKt(d)}'`)
+            ].join('\n');
             const zip = new JSZip();
             zip.file('settings.gradle', `rootProject.name = "${escapeKt(appState.appName)}"\ninclude ':app'\n`);
-            zip.file('build.gradle', `buildscript {\n    repositories { google(); mavenCentral() }\n    dependencies { classpath 'com.android.tools.build:gradle:8.5.0'; classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24' }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`);
-            zip.file('app/build.gradle', `plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }\nandroid { namespace '${pkg}'; compileSdk 34; defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" }; compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }; kotlinOptions { jvmTarget = '17' } }\ndependencies {\n${deps}\n}\n`);
+            zip.file('build.gradle', `buildscript {\n    repositories { google(); mavenCentral() }\n    dependencies {\n        classpath 'com.android.tools.build:gradle:8.5.0'\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'\n    }\n}\nallprojects { repositories { google(); mavenCentral() } }\n`);
+            zip.file('app/build.gradle', `plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\nandroid {\n    namespace '${pkg}'\n    compileSdk 34\n    defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" }\n    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n    kotlinOptions { jvmTarget = '17' }\n}\ndependencies {\n${deps}\n}\n`);
             zip.file('app/src/main/AndroidManifest.xml', customManifestOverride ?? generateManifest());
             zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, customKotlinOverride ?? generateKotlin());
             zip.file('app/src/main/res/layout/activity_main.xml', customXmlOverride ?? generateXML());
-            zip.file('app/src/main/res/values/strings.xml', `<resources><string name="app_name">${escapeXml(appState.appName)}</string><string name="signing_sha1">${escapeXml(appState.sha1 || '')}</string></resources>\n`);
+            zip.file('app/src/main/res/values/strings.xml', `<resources>\n    <string name="app_name">${escapeXml(appState.appName)}</string>\n    <string name="signing_sha1">${escapeXml(appState.sha1 || '')}</string>\n</resources>\n`);
             const mipmaps = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
-            if (appState.customIconDataUrl) { const b64 = (appState.customIconDataUrl.split(',')[1] || ''); mipmaps.forEach(m => { zip.file(`app/src/main/res/${m}/ic_launcher.png`, b64, { base64: true }); zip.file(`app/src/main/res/${m}/ic_launcher_round.png`, b64, { base64: true }); }); }
-            else { const svg = buildIconSvg(512); mipmaps.forEach(m => { zip.file(`app/src/main/res/${m}/ic_launcher.svg`, svg); zip.file(`app/src/main/res/${m}/ic_launcher_round.svg`, svg); }); }
-            for (const a of (appState.assets || [])) { if (a.isText) zip.file(`app/src/main/assets/${a.name}`, a.text); else zip.file(`app/src/main/assets/${a.name}`, (a.dataUrl || '').split(',')[1] || '', { base64: true }); }
-            if (includeWorkflow) zip.file('.github/workflows/build-apk.yml', `name: Build APK\non:\n  workflow_dispatch:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n      - uses: gradle/actions/setup-gradle@v3\n      - run: ./gradlew assembleDebug --stacktrace\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${safeApp}-debug-apk\n          path: app/build/outputs/apk/debug/*.apk\n`);
+            if (appState.customIconDataUrl) {
+                const b64 = (appState.customIconDataUrl.split(',')[1] || '');
+                mipmaps.forEach(m => { zip.file(`app/src/main/res/${m}/ic_launcher.png`, b64, { base64: true }); zip.file(`app/src/main/res/${m}/ic_launcher_round.png`, b64, { base64: true }); });
+            } else {
+                const svg = buildIconSvg(512);
+                mipmaps.forEach(m => { zip.file(`app/src/main/res/${m}/ic_launcher.svg`, svg); zip.file(`app/src/main/res/${m}/ic_launcher_round.svg`, svg); });
+            }
+            for (const a of (appState.assets || [])) {
+                if (a.isText) zip.file(`app/src/main/assets/${a.name}`, a.text);
+                else zip.file(`app/src/main/assets/${a.name}`, (a.dataUrl || '').split(',')[1] || '', { base64: true });
+            }
+            if (includeWorkflow) {
+                zip.file('.github/workflows/build-apk.yml', `name: Build APK\non:\n  workflow_dispatch:\n  push:\n    branches: [ main ]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n      - uses: gradle/actions/setup-gradle@v3\n      - name: Ensure Gradle wrapper\n        run: |\n          if [ ! -f "./gradlew" ]; then\n            gradle wrapper --gradle-version 8.5 --distribution-type bin\n            chmod +x ./gradlew\n          fi\n      - run: ./gradlew assembleDebug --stacktrace\n      - uses: actions/upload-artifact@v4\n        with:\n          name: ${safeApp}-debug-apk\n          path: app/build/outputs/apk/debug/*.apk\n`);
+            }
             return { blob: await zip.generateAsync({ type: 'blob' }), safeApp };
         }
-        async function exportProjectZip() { const { blob, safeApp } = await buildZipBlob(false); triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v7.3.zip`); }
-        async function downloadApkPackage() { const { blob, safeApp } = await buildZipBlob(true); triggerBlobDownload(blob, `${safeApp}-v7.3-build-apk.zip`); }
+        async function exportProjectZip() {
+            const { blob, safeApp } = await buildZipBlob(false);
+            triggerBlobDownload(blob, `${safeApp}-AndroidStudio-v7.3.zip`);
+        }
+        async function downloadApkPackage() {
+            const { blob, safeApp } = await buildZipBlob(true);
+            triggerBlobDownload(blob, `${safeApp}-v7.3-build-apk.zip`);
+            logMessage(`Descargado ${safeApp}-v7.3-build-apk.zip. Subilo a GitHub y ejecutá Actions > Build APK para obtener el .apk instalable.`, 'info');
+            showToast(`Listo para GitHub Actions: ${safeApp}-v7.3-build-apk.zip`);
+        }
     </script>
 </body>
 </html>
