@@ -208,7 +208,7 @@ const PUENTE_KEY = 'dnplus_puente_activo';
 const HOME_URL = 'https://dnplustv.github.io/';
 
 let projects = [];
-let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [] };
+let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [], assets: [] };
 let pro = { borde: { color: '#393b40', radio: 20 }, assets: [], libs: [], sha1: '', customXml: null, customKt: null };
 let padOn = false;
 let counter = 1;
@@ -226,6 +226,7 @@ function loadFromBridge() {
   const targetId = qId || puenteId;
   const found = projects.find(p => p.id === targetId) || projects[0];
   if (found) state = { ...state, ...JSON.parse(JSON.stringify(found)) };
+  if (Array.isArray(state.assets)) pro.assets = JSON.parse(JSON.stringify(state.assets));
   if (state.elements?.length) state.selectedId = state.elements[0].id;
   render();
 }
@@ -233,7 +234,7 @@ function loadFromBridge() {
 function saveToBridge() {
   if (!state.id) return;
   const idx = projects.findIndex(p => p.id === state.id);
-  const copy = { ...state, isRunning: false, selectedId: null };
+  const copy = { ...state, assets: pro.assets, isRunning: false, selectedId: null };
   if (idx >= 0) projects[idx] = copy; else projects.unshift(copy);
   try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
 }
@@ -306,7 +307,7 @@ function buildKt() {
 }
 
 function downloadJson() {
-  const b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const b = new Blob([JSON.stringify({ ...state, assets: pro.assets }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (state.appName || 'proyecto') + '.json'; a.click();
 }
 
@@ -384,8 +385,49 @@ function openIconLib() {
   `);
 }
 async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; }
-function openAssets() { openPro('Assets', `<input type="file" multiple onchange="addAssets(event)"><div>${pro.assets.map(a => a.name).join(', ') || 'Sin assets'}</div>`); }
-async function addAssets(e) { for (const f of [...e.target.files]) pro.assets.push({ name: f.name, text: await f.text() }); openAssets(); }
+
+function openAssets() {
+  const list = pro.assets.length
+    ? pro.assets.map((a, i) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:#1e1f22;padding:6px 8px;border-radius:6px;gap:6px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span>
+          <button class="btn" style="background:#991b1b;padding:3px 7px;" onclick="removeAsset(${i})">×</button>
+        </div>`).join('')
+    : '<div style="color:#9ca3af;">Sin assets</div>';
+
+  openPro('Assets', `
+    <input type="file" multiple onchange="addAssets(event)">
+    <div style="display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;">${list}</div>
+    <div style="display:flex;gap:6px;margin-top:6px;">
+      <button class="btn btn-green" style="flex:1;" onclick="saveAssets()">💾 Guardar en proyecto</button>
+      <button class="btn" onclick="closePro()">Cerrar</button>
+    </div>
+  `);
+}
+
+async function addAssets(e) {
+  for (const f of [...e.target.files]) {
+    const text = await f.text();
+    const idx = pro.assets.findIndex(a => a.name === f.name);
+    if (idx >= 0) pro.assets[idx] = { name: f.name, text };
+    else pro.assets.push({ name: f.name, text });
+  }
+  e.target.value = '';
+  openAssets();
+}
+
+function removeAsset(i) {
+  pro.assets.splice(i, 1);
+  openAssets();
+}
+
+function saveAssets() {
+  state.assets = JSON.parse(JSON.stringify(pro.assets));
+  saveToBridge();
+  log(`Assets guardados (${pro.assets.length})`);
+  closePro();
+}
+
 function openJava() { openPro('Java Op', `<textarea id="j_in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;closePro();">Inyectar</button>`); }
 
 async function ensureZip() {
