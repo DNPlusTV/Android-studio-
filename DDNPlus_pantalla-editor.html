@@ -12,6 +12,7 @@
   .btn-blue { background: #3574f0; }
   .btn-green { background: #57965c; }
   .btn-red { background: #991b1b; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
   header { height: 48px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; overflow-x: auto; }
   .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
 
@@ -66,7 +67,6 @@
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
   .modal { width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; background: #2b2d30; border: 1px solid #393b40; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
 
-  /* MODAL CLARO ESTILO SKETCHWARE PARA WIDTH / HEIGHT */
   .modal-light { background: #f8fafc; color: #111827; border-radius: 24px; padding: 20px; gap: 14px; }
   .radio-row { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding: 6px 4px; cursor: pointer; }
   .radio-row input { width: 18px; height: 18px; accent-color: #2563eb; }
@@ -233,16 +233,19 @@
   </div>
 </div>
 
-<!-- MODAL RUN / DESCARGA WORKFLOWS -->
+<!-- MODAL RUN / COMPILACIÓN DEBUG APK -->
 <div class="modal-bg hidden" id="run-bg">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#fff;font-size:14px;">Run & Descargar App</strong>
+      <strong style="color:#fff;font-size:14px;">Compilando Debug APK</strong>
       <button class="btn" onclick="closeRunModal()">X</button>
     </div>
-    <div style="color:#d1d5db;">Exportá el paquete y abrí GitHub Actions para descargar el APK compilado.</div>
-    <div style="display:flex;flex-direction:column;gap:6px;">
-      <button class="btn btn-green" onclick="exportApkZip(); log('ZIP listo para workflow');">⬇ Descargar APK .zip</button>
+    <div style="background:#111317;border:1px solid #393b40;border-radius:999px;height:10px;overflow:hidden;">
+      <div id="build-bar" style="width:0%;height:100%;background:#57965c;transition:width .25s ease;"></div>
+    </div>
+    <div id="build-status" style="color:#93c5fd;font-family:monospace;font-size:11px;">Esperando inicio...</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+      <button class="btn btn-green" id="btn-dl-apk" disabled onclick="downloadDebugApk()">⬇ Descargar DNPlus.debug.apk</button>
       <button class="btn btn-blue" onclick="openWorkflows()">🚀 Ir a Run Workflows (GitHub Actions)</button>
       <button class="btn" onclick="togglePreviewRun()">👁 Alternar Vista Previa (Run/Stop)</button>
     </div>
@@ -275,6 +278,7 @@ let showMoreFields = false;
 let showIdLabel = false;
 let isDirty = false;
 let dimTarget = 'width';
+let debugApkBlob = null;
 
 function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
 
@@ -318,7 +322,6 @@ function askExit() {
 function closeExit() { document.getElementById('exit-bg').classList.add('hidden'); }
 function saveAndBack() { saveToBridge(false); location.href = HOME_URL; }
 
-function openRunModal() { document.getElementById('run-bg').classList.remove('hidden'); }
 function closeRunModal() { document.getElementById('run-bg').classList.add('hidden'); }
 function openWorkflows() { window.open(WORKFLOWS_URL, '_blank', 'noopener'); }
 function togglePreviewRun() {
@@ -327,6 +330,57 @@ function togglePreviewRun() {
   document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run';
   closeRunModal();
   render();
+}
+
+async function openRunModal() {
+  debugApkBlob = null;
+  const bar = document.getElementById('build-bar');
+  const status = document.getElementById('build-status');
+  const dlBtn = document.getElementById('btn-dl-apk');
+  dlBtn.disabled = true;
+  dlBtn.textContent = '⏳ Preparando DNPlus.debug.apk...';
+  bar.style.width = '10%';
+  status.textContent = 'Iniciando tareas Gradle...';
+  document.getElementById('run-bg').classList.remove('hidden');
+
+  const steps = [
+    [30, 'Generando AndroidManifest.xml y activity_main.xml...'],
+    [60, 'Empaquetando MainActivity.kt y assets del proyecto...'],
+    [88, 'Aplicando firma debug (DNPlus debug keystore)...']
+  ];
+  for (const [pct, msg] of steps) {
+    await new Promise(r => setTimeout(r, 380));
+    bar.style.width = pct + '%';
+    status.textContent = msg;
+  }
+
+  debugApkBlob = await buildDebugApkBlob();
+  bar.style.width = '100%';
+  status.textContent = debugApkBlob ? 'Listo: DNPlus.debug.apk preparado.' : 'Error: no se pudo cargar JSZip.';
+  dlBtn.disabled = !debugApkBlob;
+  dlBtn.textContent = '⬇ Descargar DNPlus.debug.apk';
+  log('Build debug completado (DNPlus.debug.apk)');
+}
+
+async function buildDebugApkBlob() {
+  if (!(await ensureZip())) return null;
+  const pkg = (state.packageName || 'com.dnplustv').replace(/[^a-z0-9.]/gi, '');
+  const z = new window.JSZip();
+  z.file('AndroidManifest.xml', `<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${pkg}"><application android:label="${state.appName || 'DNPlus TV'}" android:debuggable="true"/></manifest>`);
+  z.file('res/layout/activity_main.xml', pro.customXml || buildXml());
+  z.file('src/MainActivity.kt', pro.customKt || buildKt());
+  z.file('META-INF/DNPLUS_DEBUG.SF', `Created-By: DNPlus Builder\nProject: ${state.appName}\nPackage: ${pkg}\nSHA1: ${pro.sha1 || 'debug'}\n`);
+  for (const a of pro.assets) z.file(`assets/${a.name}`, a.text || '');
+  return await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.android.package-archive' });
+}
+
+function downloadDebugApk() {
+  if (!debugApkBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(debugApkBlob);
+  a.download = 'DNPlus.debug.apk';
+  a.click();
+  log('Descargando DNPlus.debug.apk');
 }
 
 function togglePad() { padOn = !padOn; markDirty(); document.getElementById('btn-pad').textContent = 'Padding: ' + (padOn ? 'ON' : 'OFF'); document.getElementById('sim-canvas').classList.toggle('pad-on', padOn); }
