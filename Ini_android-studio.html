@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Proyecto - DNPlus</title>
+    <style>
+        /* Variables dinámicas inyectadas por puente.js */
+        :root {
+            --color-fondo: #0f172a;
+            --color-primario: #10b981;
+            --color-secundario: #1e293b;
+            --color-texto: #f8fafc;
+            --color-acento: #38bdf8;
+            --borde-color: #334155;
+            --borde-grosor: 1px;
+            --borde-radio: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+
+        body {
+            background: var(--color-fondo);
+            color: var(--color-texto);
+            padding: 16px;
+            max-width: 480px;
+            margin: auto;
+        }
+
+        h1 { font-size: 1.3rem; margin-bottom: 12px; color: var(--color-primario); }
+
+        .card {
+            background: var(--color-secundario);
+            border: var(--borde-grosor) solid var(--borde-color);
+            border-radius: var(--borde-radio);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--color-acento); }
+
+        label { display: block; font-size: 0.85rem; margin-bottom: 4px; opacity: 0.9; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--borde-color);
+            background: var(--color-fondo);
+            color: var(--color-texto);
+            margin-bottom: 10px;
+        }
+
+        .fila-color {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .fila-color input[type="color"] {
+            width: 44px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .fila-rango { margin-bottom: 10px; }
+        .fila-rango input[type="range"] { width: 100%; accent-color: var(--color-primario); }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--borde-radio);
+            background: var(--color-primario);
+            color: #000;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-secundario {
+            background: transparent;
+            color: var(--color-acento);
+            border: 1px solid var(--color-acento);
+            margin-top: 8px;
+        }
+
+        /* Vista previa en vivo */
+        .preview-box {
+            padding: 14px;
+            background: var(--color-fondo);
+            border: var(--borde-grosor) solid var(--borde-color);
+            border-radius: var(--borde-radio);
+            text-align: center;
+        }
+        .preview-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--color-primario);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        #estado-guardado {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            color: var(--color-primario);
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>1. Crear y Pulir Proyecto</h1>
+
+    <!-- Datos básicos -->
+    <div class="card">
+        <h2>Identidad</h2>
+        <label for="nombre">Nombre del proyecto</label>
+        <input type="text" id="nombre" placeholder="Ej: App DNPlus v2">
+    </div>
+
+    <!-- Paleta de colores -->
+    <div class="card">
+        <h2>Paleta de Colores</h2>
+        <div class="fila-color">
+            <label>Fondo principal</label>
+            <input type="color" id="c-fondo">
+        </div>
+        <div class="fila-color">
+            <label>Color primario (botones)</label>
+            <input type="color" id="c-primario">
+        </div>
+        <div class="fila-color">
+            <label>Color secundario (tarjetas)</label>
+            <input type="color" id="c-secundario">
+        </div>
+        <div class="fila-color">
+            <label>Texto</label>
+            <input type="color" id="c-texto">
+        </div>
+        <div class="fila-color">
+            <label>Acento (detalles)</label>
+            <input type="color" id="c-acento">
+        </div>
+    </div>
+
+    <!-- Inyector de bordes y afinado -->
+    <div class="card">
+        <h2>Inyector de Bordes (Afinar)</h2>
+        <div class="fila-color">
+            <label>Color del borde</label>
+            <input type="color" id="b-color">
+        </div>
+        <div class="fila-rango">
+            <label>Grosor del borde: <span id="val-grosor">1</span>px</label>
+            <input type="range" id="b-grosor" min="0" max="8" value="1">
+        </div>
+        <div class="fila-rango">
+            <label>Redondeo (radio): <span id="val-radio">12</span>px</label>
+            <input type="range" id="b-radio" min="0" max="30" value="12">
+        </div>
+    </div>
+
+    <!-- Vista previa en vivo -->
+    <div class="card">
+        <h2>Vista Previa en Vivo</h2>
+        <div class="preview-box">
+            <div class="preview-badge" id="prev-badge">Borde activo</div>
+            <p id="prev-nombre" style="font-weight: bold;">Mi Proyecto DNPlus</p>
+            <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 4px;">
+                Si ves los cambios aquí, ya está listo para guardar.
+            </p>
+        </div>
+    </div>
+
+    <button class="btn" id="btn-guardar">💾 Guardar cambios en el Puente</button>
+    <button class="btn btn-secundario" id="btn-siguiente">➡️ Ir al Editor / Siguiente Sesión</button>
+    <div id="estado-guardado"></div>
+
+    <!-- Conectamos el puente -->
+    <script src="puente.js"></script>
+    <script>
+        const config = obtenerProyecto();
+
+        // Elementos
+        const elNombre = document.getElementById("nombre");
+        const cFondo = document.getElementById("c-fondo");
+        const cPrimario = document.getElementById("c-primario");
+        const cSecundario = document.getElementById("c-secundario");
+        const cTexto = document.getElementById("c-texto");
+        const cAcento = document.getElementById("c-acento");
+        const bColor = document.getElementById("b-color");
+        const bGrosor = document.getElementById("b-grosor");
+        const bRadio = document.getElementById("b-radio");
+        const valGrosor = document.getElementById("val-grosor");
+        const valRadio = document.getElementById("val-radio");
+        const prevNombre = document.getElementById("prev-nombre");
+        const estado = document.getElementById("estado-guardado");
+
+        // Cargar valores iniciales en los inputs
+        function cargarEnFormulario(cfg) {
+            elNombre.value = cfg.nombre;
+            cFondo.value = cfg.colores.fondo;
+            cPrimario.value = cfg.colores.primario;
+            cSecundario.value = cfg.colores.secundario;
+            cTexto.value = cfg.colores.texto;
+            cAcento.value = cfg.colores.acento;
+            bColor.value = cfg.borde.color;
+            bGrosor.value = cfg.borde.grosor;
+            bRadio.value = cfg.borde.radio;
+            valGrosor.textContent = cfg.borde.grosor;
+            valRadio.textContent = cfg.borde.radio;
+            prevNombre.textContent = cfg.nombre || "Sin nombre";
+            if (cfg.actualizado) {
+                estado.textContent = `Último guardado: ${cfg.actualizado}`;
+            }
+        }
+
+        // Leer los valores actuales de la pantalla
+        function leerFormulario() {
+            return {
+                nombre: elNombre.value.trim() || "Mi Proyecto DNPlus",
+                colores: {
+                    fondo: cFondo.value,
+                    primario: cPrimario.value,
+                    secundario: cSecundario.value,
+                    texto: cTexto.value,
+                    acento: cAcento.value
+                },
+                borde: {
+                    color: bColor.value,
+                    grosor: Number(bGrosor.value),
+                    radio: Number(bRadio.value)
+                }
+            };
+        }
+
+        // Aplicar cambios EN VIVO mientras movés cualquier control
+        function actualizarEnVivo() {
+            const actual = leerFormulario();
+            valGrosor.textContent = actual.borde.grosor;
+            valRadio.textContent = actual.borde.radio;
+            prevNombre.textContent = actual.nombre;
+            inyectarEstilos(actual);
+        }
+
+        [elNombre, cFondo, cPrimario, cSecundario, cTexto, cAcento, bColor, bGrosor, bRadio]
+            .forEach(input => input.addEventListener("input", actualizarEnVivo));
+
+        // Botón guardar en el puente
+        document.getElementById("btn-guardar").addEventListener("click", () => {
+            const guardado = guardarProyecto(leerFormulario());
+            estado.textContent = `✅ ¡Guardado a las ${guardado.actualizado}!`;
+        });
+
+        // Botón para pasar a la siguiente pantalla (se guarda automático antes de salir)
+        document.getElementById("btn-siguiente").addEventListener("click", () => {
+            guardarProyecto(leerFormulario());
+            // Cambiá 'editor.html' por el nombre de tu segunda pantalla
+            window.location.href = "editor.html";
+        });
+
+        // Iniciar
+        cargarEnFormulario(config);
+    </script>
+</body>
+</html>
