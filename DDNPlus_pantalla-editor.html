@@ -11,10 +11,10 @@
   .btn { background: #393b40; color: #fff; border: 0; padding: 6px 9px; border-radius: 7px; font-size: 11px; cursor: pointer; font-weight: 600; white-space: nowrap; }
   .btn-blue { background: #3574f0; }
   .btn-green { background: #57965c; }
+  .btn-red { background: #991b1b; }
   header { height: 48px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; overflow-x: auto; }
   .workspace { flex: 1; display: flex; overflow: hidden; position: relative; }
 
-  /* BARRA IZQUIERDA EN UNA SOLA FILA */
   aside { width: 124px; flex-shrink: 0; background: #2b2d30; border-right: 1px solid #393b40; padding: 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .pal-cat { font-size: 9px; font-weight: 800; color: #9ca3af; margin-top: 4px; text-transform: uppercase; letter-spacing: .3px; }
   .pal-list { display: flex; flex-direction: column; gap: 3px; }
@@ -64,7 +64,16 @@
 
   textarea { flex: 1; background: #111317; color: #93c5fd; border: 0; padding: 12px; font-family: monospace; font-size: 12px; resize: none; outline: none; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-  .modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: #2b2d30; border: 1px solid #393b40; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+  .modal { width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; background: #2b2d30; border: 1px solid #393b40; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; }
+
+  /* MODAL CLARO ESTILO SKETCHWARE PARA WIDTH / HEIGHT */
+  .modal-light { background: #f8fafc; color: #111827; border-radius: 24px; padding: 20px; gap: 14px; }
+  .radio-row { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding: 6px 4px; cursor: pointer; }
+  .radio-row input { width: 18px; height: 18px; accent-color: #2563eb; }
+  .modal-light input[type="text"] { width: 100%; background: #fff; color: #111827; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .modal-light-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
+  .link-btn { background: transparent; border: 0; color: #1d4ed8; font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 10px; }
+
   .log { height: 48px; background: #16171a; border-top: 1px solid #393b40; padding: 5px 10px; font-family: monospace; font-size: 10px; color: #4ade80; overflow-y: auto; }
   @media (max-width: 600px) { aside { width: 110px; } .stage { padding: 6px; } .sheet-fields { grid-template-columns: 1fr; } }
 </style>
@@ -73,11 +82,11 @@
 
 <header>
   <div style="display:flex;align-items:center;gap:6px;">
-    <button class="btn" onclick="saveAndBack()">← Projects</button>
+    <button class="btn" onclick="askExit()">← Projects</button>
     <strong style="color:#fff;font-size:12px;" id="hdr-name">DNPlus TV</strong>
   </div>
   <div style="display:flex;gap:5px;">
-    <button class="btn btn-green" onclick="toggleRun()" id="btn-run">Run</button>
+    <button class="btn btn-green" onclick="openRunModal()" id="btn-run">Run</button>
     <button class="btn btn-blue" onclick="downloadJson()">JSON</button>
     <button class="btn" onclick="openAssets()">Assets</button>
     <button class="btn" onclick="openIconLib()">ICON/Borde</button>
@@ -131,7 +140,7 @@
         <button class="btn" id="t-xml" onclick="setMode('xml')">XML</button>
         <button class="btn" id="t-kt" onclick="setMode('kt')">MainActivity.kt</button>
       </div>
-      <span style="font-size:10px;color:#9ca3af;">Puente ↔ index.html</span>
+      <span style="font-size:10px;color:#9ca3af;" id="dirty-badge">Puente ↔ index.html</span>
     </div>
 
     <div class="stage" id="v-design">
@@ -149,7 +158,7 @@
   </main>
 </div>
 
-<!-- INSPECTOR FLOTANTE CON SLIDER HORIZONTAL -->
+<!-- INSPECTOR FLOTANTE POR PROYECTO -->
 <div class="float-sheet hidden" id="float-inspector">
   <div class="sheet-top">
     <div class="sheet-id">
@@ -157,8 +166,8 @@
       <select id="float-select" onchange="selectById(this.value)"></select>
     </div>
     <div class="sheet-actions">
-      <button class="icon-btn" title="Borrar" onclick="deleteSel()">🗑</button>
-      <button class="icon-btn" title="Guardar" onclick="saveToBridge();log('Guardado en puente');">💾</button>
+      <button class="icon-btn" title="Borrar widget" onclick="deleteSel()">🗑</button>
+      <button class="icon-btn" title="Guardar proyecto" onclick="saveToBridge(true)">💾</button>
       <button class="icon-btn" title="Cerrar" onclick="closeInspector()">✕</button>
     </div>
   </div>
@@ -169,8 +178,8 @@
   </div>
   <div class="slider-strip" id="prop-slider">
     <button class="tile" onclick="cycleType()"><span>⇄</span><span>Convert</span></button>
-    <button class="tile" onclick="toggleWidthMode()"><span>|↔|</span><span>Width</span></button>
-    <button class="tile" onclick="cycleHeightMode()"><span>↕</span><span>Height</span></button>
+    <button class="tile" onclick="openDimModal('width')"><span>|↔|</span><span>Width</span></button>
+    <button class="tile" onclick="openDimModal('height')"><span>↕</span><span>Height</span></button>
     <button class="tile" onclick="cyclePadding()"><span>✥</span><span>Padding</span></button>
     <button class="tile" onclick="cycleGravity()"><span>⬚</span><span>Layout gravity</span></button>
     <button class="tile" onclick="cycleWeight()"><span>▥</span><span>Weight</span></button>
@@ -185,10 +194,58 @@
   <div class="sheet-fields hidden" id="float-fields">
     <label>ID<input type="text" id="p-id" oninput="updateSel('id', this.value)"></label>
     <label>Texto / URL<input type="text" id="p-text" oninput="updateSel('text', this.value)"></label>
-    <label>Width<select id="p-w" onchange="updateSel('widthMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
-    <label>Height<select id="p-h" onchange="updateSel('heightMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
+    <label>Width<select id="p-w" onchange="updateSel('widthMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option><option value="custom">Custom value</option></select></label>
+    <label>Height<select id="p-h" onchange="updateSel('heightMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option><option value="custom">Custom value</option></select></label>
     <label>Color<input type="color" id="p-color" oninput="updateSel('color', this.value)"></label>
     <label>Etiqueta<select id="p-label" onchange="showIdLabel = this.value === 'id'; render(false);"><option value="type">WebView</option><option value="id">webview1</option></select></label>
+  </div>
+  <div id="layer-list" class="hidden" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+</div>
+
+<!-- MODAL DIMENSIONES (WIDTH / HEIGHT) -->
+<div class="modal-bg hidden" id="dim-bg">
+  <div class="modal modal-light">
+    <div style="text-align:center;">
+      <div style="font-size:26px;" id="dim-icon">|↔|</div>
+      <div style="font-size:22px;font-weight:700;" id="dim-title">Width</div>
+    </div>
+    <label class="radio-row"><input type="radio" name="dim-opt" value="match_parent"> match_parent</label>
+    <label class="radio-row"><input type="radio" name="dim-opt" value="wrap_content"> wrap_content</label>
+    <label class="radio-row"><input type="radio" name="dim-opt" value="custom"> Custom value</label>
+    <input type="text" id="dim-custom" placeholder="Ej: 180px o 220dp">
+    <div class="modal-light-actions">
+      <button class="link-btn" onclick="closeDimModal()">Cancel</button>
+      <button class="link-btn" onclick="applyDimModal()">Select</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SALIR SIN GUARDAR / GUARDAR -->
+<div class="modal-bg hidden" id="exit-bg">
+  <div class="modal">
+    <strong style="color:#fff;font-size:14px;">¿Salir del editor?</strong>
+    <div style="color:#d1d5db;">Tenés cambios sin guardar en este proyecto.</div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn btn-green" style="flex:1;" onclick="saveAndBack()">Guardar y salir</button>
+      <button class="btn btn-red" style="flex:1;" onclick="location.href = HOME_URL">Salir sin guardar</button>
+      <button class="btn" onclick="closeExit()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RUN / DESCARGA WORKFLOWS -->
+<div class="modal-bg hidden" id="run-bg">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="color:#fff;font-size:14px;">Run & Descargar App</strong>
+      <button class="btn" onclick="closeRunModal()">X</button>
+    </div>
+    <div style="color:#d1d5db;">Exportá el paquete y abrí GitHub Actions para descargar el APK compilado.</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button class="btn btn-green" onclick="exportApkZip(); log('ZIP listo para workflow');">⬇ Descargar APK .zip</button>
+      <button class="btn btn-blue" onclick="openWorkflows()">🚀 Ir a Run Workflows (GitHub Actions)</button>
+      <button class="btn" onclick="togglePreviewRun()">👁 Alternar Vista Previa (Run/Stop)</button>
+    </div>
   </div>
 </div>
 
@@ -206,17 +263,26 @@
 const PROJECTS_KEY = 'dnplus_sketchware_projects_v2';
 const PUENTE_KEY = 'dnplus_puente_activo';
 const HOME_URL = 'https://dnplustv.github.io/';
+const WORKFLOWS_URL = 'https://github.com/DNPlusTV/Android-studio-/actions';
 
 let projects = [];
-let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [], assets: [] };
+let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [], assets: [], pro: null };
 let pro = { borde: { color: '#393b40', radio: 20 }, assets: [], libs: [], sha1: '', customXml: null, customKt: null };
 let padOn = false;
 let counter = 1;
 let inspectorOpen = false;
 let showMoreFields = false;
 let showIdLabel = false;
+let isDirty = false;
+let dimTarget = 'width';
 
 function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
+
+function markDirty() {
+  isDirty = true;
+  document.getElementById('dirty-badge').textContent = 'Cambios sin guardar •';
+  document.getElementById('dirty-badge').style.color = '#fbbf24';
+}
 
 function loadFromBridge() {
   try { projects = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]'); } catch { projects = []; }
@@ -226,21 +292,44 @@ function loadFromBridge() {
   const targetId = qId || puenteId;
   const found = projects.find(p => p.id === targetId) || projects[0];
   if (found) state = { ...state, ...JSON.parse(JSON.stringify(found)) };
+  if (state.pro) pro = { ...pro, ...JSON.parse(JSON.stringify(state.pro)) };
   if (Array.isArray(state.assets)) pro.assets = JSON.parse(JSON.stringify(state.assets));
   if (state.elements?.length) state.selectedId = state.elements[0].id;
+  isDirty = false;
   render();
 }
 
-function saveToBridge() {
+function saveToBridge(notify = false) {
   if (!state.id) return;
   const idx = projects.findIndex(p => p.id === state.id);
-  const copy = { ...state, assets: pro.assets, isRunning: false, selectedId: null };
+  const copy = { ...state, assets: pro.assets, pro, isRunning: false, selectedId: null };
   if (idx >= 0) projects[idx] = copy; else projects.unshift(copy);
   try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
+  isDirty = false;
+  document.getElementById('dirty-badge').textContent = 'Puente ↔ index.html';
+  document.getElementById('dirty-badge').style.color = '#9ca3af';
+  if (notify) log('Guardado en puente (' + state.appName + ')');
 }
 
-function saveAndBack() { saveToBridge(); location.href = HOME_URL; }
-function togglePad() { padOn = !padOn; document.getElementById('btn-pad').textContent = 'Padding: ' + (padOn ? 'ON' : 'OFF'); document.getElementById('sim-canvas').classList.toggle('pad-on', padOn); }
+function askExit() {
+  if (!isDirty) { location.href = HOME_URL; return; }
+  document.getElementById('exit-bg').classList.remove('hidden');
+}
+function closeExit() { document.getElementById('exit-bg').classList.add('hidden'); }
+function saveAndBack() { saveToBridge(false); location.href = HOME_URL; }
+
+function openRunModal() { document.getElementById('run-bg').classList.remove('hidden'); }
+function closeRunModal() { document.getElementById('run-bg').classList.add('hidden'); }
+function openWorkflows() { window.open(WORKFLOWS_URL, '_blank', 'noopener'); }
+function togglePreviewRun() {
+  state.isRunning = !state.isRunning;
+  if (state.isRunning) inspectorOpen = false;
+  document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run';
+  closeRunModal();
+  render();
+}
+
+function togglePad() { padOn = !padOn; markDirty(); document.getElementById('btn-pad').textContent = 'Padding: ' + (padOn ? 'ON' : 'OFF'); document.getElementById('sim-canvas').classList.toggle('pad-on', padOn); }
 
 function setMode(mode) {
   ['design', 'xml', 'kt'].forEach(m => {
@@ -258,47 +347,69 @@ function addEl(type) {
     ? 'webview1'
     : (type === 'VideoView' && !state.elements.some(e => e.id === 'videoview1') ? 'videoview1' : type.toLowerCase() + counter);
   state.elements.push({
-    id,
-    type,
+    id, type,
     text: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : (type === 'WebView' ? 'file:///android_asset/index.html' : type),
     color: type === 'Button' ? state.primaryColor : '#5b8db8',
     widthMode: ['TextView', 'CheckBox', 'RadioButton', 'Switch', 'CircleView'].includes(type) ? 'wrap_content' : 'match_parent',
     heightMode: full ? 'match_parent' : 'wrap_content',
+    customWidth: '', customHeight: '',
     padding: 0, gravity: 'center', weight: 0, bgResource: 'none', rotate: 0, alpha: 1, tx: 0, ty: 0
   });
   state.selectedId = id;
   inspectorOpen = true;
   if (full) { state.showHeader = false; padOn = false; }
-  saveToBridge(); render();
+  markDirty(); render();
 }
 
 function getSel() { return state.elements.find(x => x.id === state.selectedId); }
-function clearAll() { state.elements = []; state.selectedId = null; inspectorOpen = false; saveToBridge(); render(); }
+function clearAll() { state.elements = []; state.selectedId = null; inspectorOpen = false; markDirty(); render(); }
 function selectById(id) { state.selectedId = id; inspectorOpen = true; render(); }
 function closeInspector() { inspectorOpen = false; document.getElementById('float-inspector').classList.add('hidden'); }
 function setInspTab(t) { ['basic','recent','event'].forEach(k => document.getElementById('chip-'+k).classList.toggle('active', k === t)); if (t === 'event') openJava(); }
-function toggleMoreFields() { showMoreFields = !showMoreFields; document.getElementById('float-fields').classList.toggle('hidden', !showMoreFields); }
+function toggleMoreFields() {
+  showMoreFields = !showMoreFields;
+  document.getElementById('float-fields').classList.toggle('hidden', !showMoreFields);
+  document.getElementById('layer-list').classList.toggle('hidden', !showMoreFields);
+}
 
-function cycleType() { const el = getSel(); if (!el) return; const order = ['WebView', 'VideoView', 'Button', 'TextView']; el.type = order[(order.indexOf(el.type) + 1) % order.length]; saveToBridge(); render(); log('Convert → ' + el.type); }
-function toggleWidthMode() { const el = getSel(); if (!el) return; el.widthMode = el.widthMode === 'match_parent' ? 'wrap_content' : 'match_parent'; saveToBridge(); render(); log('Width → ' + el.widthMode); }
-function cycleHeightMode() { const el = getSel(); if (!el) return; el.heightMode = el.heightMode === 'match_parent' ? 'wrap_content' : 'match_parent'; saveToBridge(); render(); log('Height → ' + el.heightMode); }
-function cyclePadding() { const el = getSel(); if (!el) return; const vals = [0, 8, 16, 24]; el.padding = vals[(vals.indexOf(el.padding || 0) + 1) % vals.length]; saveToBridge(); render(); log('Padding → ' + el.padding + 'dp'); }
-function cycleGravity() { const el = getSel(); if (!el) return; const vals = ['center', 'flex-start', 'flex-end']; el.gravity = vals[(vals.indexOf(el.gravity || 'center') + 1) % vals.length]; saveToBridge(); render(); log('Gravity → ' + el.gravity); }
-function cycleWeight() { const el = getSel(); if (!el) return; el.weight = ((el.weight || 0) + 1) % 4; saveToBridge(); render(); log('Weight → ' + el.weight); }
-function cycleBgResource() { const el = getSel(); if (!el) return; const vals = ['none', 'rounded', 'outline']; el.bgResource = vals[(vals.indexOf(el.bgResource || 'none') + 1) % vals.length]; saveToBridge(); render(); log('BgResource → ' + el.bgResource); }
+function openDimModal(target) {
+  const el = getSel(); if (!el) return;
+  dimTarget = target;
+  const mode = target === 'width' ? (el.widthMode || 'match_parent') : (el.heightMode || 'wrap_content');
+  const customVal = target === 'width' ? (el.customWidth || '') : (el.customHeight || '');
+  document.getElementById('dim-icon').textContent = target === 'width' ? '|↔|' : '↕';
+  document.getElementById('dim-title').textContent = target === 'width' ? 'Width' : 'Height';
+  document.querySelectorAll('input[name="dim-opt"]').forEach(r => { r.checked = r.value === mode; });
+  document.getElementById('dim-custom').value = customVal;
+  document.getElementById('dim-bg').classList.remove('hidden');
+}
+function closeDimModal() { document.getElementById('dim-bg').classList.add('hidden'); }
+function applyDimModal() {
+  const el = getSel(); if (!el) return;
+  const opt = document.querySelector('input[name="dim-opt"]:checked')?.value || 'match_parent';
+  const customVal = document.getElementById('dim-custom').value.trim();
+  if (dimTarget === 'width') { el.widthMode = opt; el.customWidth = customVal; }
+  else { el.heightMode = opt; el.customHeight = customVal; }
+  markDirty(); closeDimModal(); render();
+}
+
+function cycleType() { const el = getSel(); if (!el) return; const order = ['WebView', 'VideoView', 'Button', 'TextView']; el.type = order[(order.indexOf(el.type) + 1) % order.length]; markDirty(); render(); }
+function cyclePadding() { const el = getSel(); if (!el) return; const vals = [0, 8, 16, 24]; el.padding = vals[(vals.indexOf(el.padding || 0) + 1) % vals.length]; markDirty(); render(); }
+function cycleGravity() { const el = getSel(); if (!el) return; const vals = ['center', 'flex-start', 'flex-end']; el.gravity = vals[(vals.indexOf(el.gravity || 'center') + 1) % vals.length]; markDirty(); render(); }
+function cycleWeight() { const el = getSel(); if (!el) return; el.weight = ((el.weight || 0) + 1) % 4; markDirty(); render(); }
+function cycleBgResource() { const el = getSel(); if (!el) return; const vals = ['none', 'rounded', 'outline']; el.bgResource = vals[(vals.indexOf(el.bgResource || 'none') + 1) % vals.length]; markDirty(); render(); }
 function focusColor() { showMoreFields = true; document.getElementById('float-fields').classList.remove('hidden'); document.getElementById('p-color')?.click(); }
-function cycleRotate() { const el = getSel(); if (!el) return; el.rotate = ((el.rotate || 0) + 90) % 360; saveToBridge(); render(); log('Rotate → ' + el.rotate + '°'); }
-function cycleAlpha() { const el = getSel(); if (!el) return; const vals = [1, 0.75, 0.5, 0.25]; el.alpha = vals[(vals.indexOf(el.alpha ?? 1) + 1) % vals.length]; saveToBridge(); render(); log('Alpha → ' + el.alpha); }
-function cycleTx() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.tx = vals[(vals.indexOf(el.tx || 0) + 1) % vals.length]; saveToBridge(); render(); log('TranslationX → ' + el.tx); }
-function cycleTy() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.ty = vals[(vals.indexOf(el.ty || 0) + 1) % vals.length]; saveToBridge(); render(); log('TranslationY → ' + el.ty); }
+function cycleRotate() { const el = getSel(); if (!el) return; el.rotate = ((el.rotate || 0) + 90) % 360; markDirty(); render(); }
+function cycleAlpha() { const el = getSel(); if (!el) return; const vals = [1, 0.75, 0.5, 0.25]; el.alpha = vals[(vals.indexOf(el.alpha ?? 1) + 1) % vals.length]; markDirty(); render(); }
+function cycleTx() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.tx = vals[(vals.indexOf(el.tx || 0) + 1) % vals.length]; markDirty(); render(); }
+function cycleTy() { const el = getSel(); if (!el) return; const vals = [0, 12, -12]; el.ty = vals[(vals.indexOf(el.ty || 0) + 1) % vals.length]; markDirty(); render(); }
 
-function updateSel(k, v) { const el = getSel(); if (!el) return; el[k] = v; if (k === 'id') state.selectedId = v; saveToBridge(); render(false); }
-function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = state.elements[0]?.id || null; if (!state.selectedId) inspectorOpen = false; saveToBridge(); render(); }
-function toggleRun() { state.isRunning = !state.isRunning; if (state.isRunning) inspectorOpen = false; document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run'; render(); }
+function updateSel(k, v) { const el = getSel(); if (!el) return; el[k] = v; if (k === 'id') state.selectedId = v; markDirty(); render(false); }
+function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = state.elements[0]?.id || null; if (!state.selectedId) inspectorOpen = false; markDirty(); render(); }
 
 function buildXml() {
   const tags = { LinearH: 'LinearLayout', LinearV: 'LinearLayout', ScrollH: 'HorizontalScrollView', ScrollV: 'ScrollView', TextView: 'TextView', EditText: 'EditText', Button: 'Button', ImageView: 'ImageView', CircleView: 'de.hdodenhof.circleimageview.CircleImageView', Spinner: 'Spinner', CheckBox: 'CheckBox', RadioButton: 'RadioButton', Switch: 'Switch', SliderH: 'SeekBar', SliderV: 'SeekBar', ProgressBar: 'ProgressBar', ListView: 'ListView', WebView: 'WebView', VideoView: 'VideoView', CalendarView: 'CalendarView' };
-  const body = state.elements.map(el => `  <${tags[el.type] || 'View'} android:id="@+id/${el.id}" android:layout_width="${el.widthMode || 'match_parent'}" android:layout_height="${el.heightMode || 'wrap_content'}" />`).join('\n');
+  const body = state.elements.map(el => `  <${tags[el.type] || 'View'} android:id="@+id/${el.id}" android:layout_width="${el.widthMode === 'custom' ? (el.customWidth || 'match_parent') : (el.widthMode || 'match_parent')}" android:layout_height="${el.heightMode === 'custom' ? (el.customHeight || 'wrap_content') : (el.heightMode || 'wrap_content')}" />`).join('\n');
   return `<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">\n${body}\n</LinearLayout>`;
 }
 
@@ -307,7 +418,7 @@ function buildKt() {
 }
 
 function downloadJson() {
-  const b = new Blob([JSON.stringify({ ...state, assets: pro.assets }, null, 2)], { type: 'application/json' });
+  const b = new Blob([JSON.stringify({ ...state, assets: pro.assets, pro }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (state.appName || 'proyecto') + '.json'; a.click();
 }
 
@@ -328,6 +439,8 @@ function render(updateInputs = true) {
     const full = el.heightMode === 'match_parent';
     const d = document.createElement('div');
     d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
+    if (el.widthMode === 'custom' && el.customWidth) d.style.width = el.customWidth.replace('dp', 'px');
+    if (el.heightMode === 'custom' && el.customHeight) { d.style.height = el.customHeight.replace('dp', 'px'); d.classList.remove('el-full'); }
     d.style.padding = (el.padding || 0) + 'px';
     d.style.opacity = el.alpha ?? 1;
     d.style.transform = `translate(${el.tx || 0}px, ${el.ty || 0}px) rotate(${el.rotate || 0}deg)`;
@@ -359,6 +472,9 @@ function render(updateInputs = true) {
   if (sel) {
     const fSel = document.getElementById('float-select');
     fSel.innerHTML = state.elements.map(e => `<option value="${e.id}" ${e.id === sel.id ? 'selected' : ''}>${e.id}</option>`).join('');
+    document.getElementById('layer-list').innerHTML = state.elements.map(e =>
+      `<button class="btn" style="padding:3px 7px;" onclick="selectById('${e.id}')">${e.id}</button><button class="btn btn-red" style="padding:3px 6px;" onclick="state.elements=state.elements.filter(x=>x.id!=='${e.id}');markDirty();render();">×</button>`
+    ).join('');
     if (updateInputs) {
       document.getElementById('p-id').value = sel.id;
       document.getElementById('p-text').value = sel.text;
@@ -379,56 +495,31 @@ function openIconLib() {
   const libs = ['androidx.media3:media3-exoplayer:1.11.2', 'com.google.firebase:firebase-auth:23.0.0', 'com.squareup.okhttp3:okhttp:4.12.0'];
   openPro('ICON / Borde / Libs / SHA-1', `
     <div style="display:flex;gap:8px;"><label style="flex:1;">Borde <input type="color" id="b_col" value="${pro.borde.color}"></label><label style="flex:1;">Radio <input type="text" id="b_rad" value="${pro.borde.radio}"></label></div>
-    <button class="btn btn-blue" onclick="pro.borde.color=b_col.value;pro.borde.radio=+b_rad.value||20;render();">Aplicar</button>
-    ${libs.map(d => `<label style="display:flex;gap:6px;"><input type="checkbox" ${pro.libs.includes(d) ? 'checked' : ''} onchange="pro.libs=this.checked?[...new Set([...pro.libs,'${d}'])]:pro.libs.filter(x=>x!=='${d}')">${d}</label>`).join('')}
+    <button class="btn btn-blue" onclick="pro.borde.color=b_col.value;pro.borde.radio=+b_rad.value||20;markDirty();render();">Aplicar</button>
+    ${libs.map(d => `<label style="display:flex;gap:6px;"><input type="checkbox" ${pro.libs.includes(d) ? 'checked' : ''} onchange="pro.libs=this.checked?[...new Set([...pro.libs,'${d}'])]:pro.libs.filter(x=>x!=='${d}');markDirty();">${d}</label>`).join('')}
     <div style="display:flex;gap:6px;"><input type="text" id="sha1-v" value="${pro.sha1}" placeholder="SHA-1"><button class="btn btn-green" onclick="genSha1()">Gen</button></div>
   `);
 }
-async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; }
+async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; markDirty(); }
 
 function openAssets() {
   const list = pro.assets.length
-    ? pro.assets.map((a, i) => `
-        <div style="display:flex;align-items:center;justify-content:space-between;background:#1e1f22;padding:6px 8px;border-radius:6px;gap:6px;">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span>
-          <button class="btn" style="background:#991b1b;padding:3px 7px;" onclick="removeAsset(${i})">×</button>
-        </div>`).join('')
+    ? pro.assets.map((a, i) => `<div style="display:flex;align-items:center;justify-content:space-between;background:#1e1f22;padding:6px 8px;border-radius:6px;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span><button class="btn btn-red" style="padding:3px 7px;" onclick="removeAsset(${i})">×</button></div>`).join('')
     : '<div style="color:#9ca3af;">Sin assets</div>';
-
-  openPro('Assets', `
-    <input type="file" multiple onchange="addAssets(event)">
-    <div style="display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;">${list}</div>
-    <div style="display:flex;gap:6px;margin-top:6px;">
-      <button class="btn btn-green" style="flex:1;" onclick="saveAssets()">💾 Guardar en proyecto</button>
-      <button class="btn" onclick="closePro()">Cerrar</button>
-    </div>
-  `);
+  openPro('Assets', `<input type="file" multiple onchange="addAssets(event)"><div style="display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;">${list}</div><div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-green" style="flex:1;" onclick="saveAssets()">💾 Guardar en proyecto</button><button class="btn" onclick="closePro()">Cerrar</button></div>`);
 }
-
 async function addAssets(e) {
   for (const f of [...e.target.files]) {
     const text = await f.text();
     const idx = pro.assets.findIndex(a => a.name === f.name);
-    if (idx >= 0) pro.assets[idx] = { name: f.name, text };
-    else pro.assets.push({ name: f.name, text });
+    if (idx >= 0) pro.assets[idx] = { name: f.name, text }; else pro.assets.push({ name: f.name, text });
   }
-  e.target.value = '';
-  openAssets();
+  e.target.value = ''; markDirty(); openAssets();
 }
+function removeAsset(i) { pro.assets.splice(i, 1); markDirty(); openAssets(); }
+function saveAssets() { state.assets = JSON.parse(JSON.stringify(pro.assets)); saveToBridge(true); closePro(); }
 
-function removeAsset(i) {
-  pro.assets.splice(i, 1);
-  openAssets();
-}
-
-function saveAssets() {
-  state.assets = JSON.parse(JSON.stringify(pro.assets));
-  saveToBridge();
-  log(`Assets guardados (${pro.assets.length})`);
-  closePro();
-}
-
-function openJava() { openPro('Java Op', `<textarea id="j_in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;closePro();">Inyectar</button>`); }
+function openJava() { openPro('Java Op', `<textarea id="j_in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;markDirty();closePro();">Inyectar</button>`); }
 
 async function ensureZip() {
   if (window.JSZip) return true;
@@ -442,7 +533,7 @@ async function importZip(e) {
   const k = Object.keys(z.files).find(k => /MainActivity\.(kt|java)$/i.test(k));
   if (x) pro.customXml = await z.files[x].async('string');
   if (k) pro.customKt = await z.files[k].async('string');
-  render(); log('ZIP importado'); e.target.value = '';
+  markDirty(); render(); log('ZIP importado'); e.target.value = '';
 }
 async function exportApkZip() {
   if (!(await ensureZip())) return log('Sin JSZip');
