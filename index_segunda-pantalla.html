@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DNPlus Builder v7.4 · Sketchware + Android Studio</title>
+<title>DNPlus Builder · Editor</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: #1e1f22; color: #bcbec4; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -11,441 +11,206 @@
   .btn { background: #393b40; color: #fff; border: 0; padding: 6px 10px; border-radius: 7px; font-size: 11px; cursor: pointer; font-weight: 600; white-space: nowrap; }
   .btn-blue { background: #3574f0; }
   .btn-green { background: #57965c; }
-  .btn-purple { background: #7e22ce; }
-
-  /* 1) PANTALLA DE INICIO ESTILO SKETCHWARE */
-  #home-screen { flex: 1; display: flex; flex-direction: column; background: #f6efe9; color: #2b211b; overflow: hidden; }
-  .home-top { padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
-  .search-bar { display: flex; align-items: center; gap: 10px; background: #ede3da; border-radius: 999px; padding: 10px 16px; }
-  .search-bar input { flex: 1; border: 0; background: transparent; color: #2b211b; font-size: 14px; outline: none; }
-  .restore-card { display: flex; align-items: center; justify-content: space-between; background: #ede3da; border-radius: 18px; padding: 12px 14px; cursor: pointer; }
-  .restore-left { display: flex; align-items: center; gap: 12px; }
-  .restore-icon { width: 46px; height: 46px; border-radius: 14px; background: #f6efe9; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #7c4a12; }
-  .home-list { flex: 1; overflow-y: auto; padding: 4px 14px 90px; display: flex; flex-direction: column; gap: 8px; }
-  .home-header-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; font-size: 18px; font-weight: 700; color: #2b211b; }
-  .proj-card { display: flex; align-items: center; gap: 12px; background: #efe5dc; border-radius: 16px; padding: 10px 12px; cursor: pointer; border: 1px solid rgba(43,33,27,.06); }
-  .proj-card:hover { background: #e7d9cd; }
-  .proj-thumb { width: 54px; height: 54px; border-radius: 14px; background: #1d4ed8; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; position: relative; overflow: hidden; flex-shrink: 0; }
-  .proj-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .proj-code { position: absolute; bottom: 2px; left: 4px; font-size: 10px; background: rgba(0,0,0,.6); color: #fff; padding: 0 4px; border-radius: 4px; }
-  .proj-meta { flex: 1; min-width: 0; }
-  .proj-title { font-size: 15px; font-weight: 700; color: #221a15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .proj-sub { font-size: 12px; color: #5b4d44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .proj-pkg { font-size: 12px; color: #6e5e54; }
-  .fab-new { position: fixed; right: 16px; bottom: 74px; background: #f2d5be; color: #2b211b; border: 0; border-radius: 18px; padding: 14px 20px; font-size: 15px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.18); cursor: pointer; z-index: 20; }
-  .bottom-nav { height: 64px; background: #f4ebe4; border-top: 1px solid #dfd3c8; display: flex; align-items: center; justify-content: space-around; }
-  .nav-btn { flex: 1; height: 100%; border: 0; background: transparent; color: #4b3d34; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .nav-btn.active span.pill { background: #f2d5be; padding: 4px 18px; border-radius: 999px; }
-
-  /* 2) SEGUNDA PANTALLA (EDITOR ANDROID STUDIO + PALETA SKETCHWARE) */
-  #editor-screen { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
   header { height: 48px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; gap: 6px; overflow-x: auto; }
   .workspace { flex: 1; display: flex; overflow: hidden; }
   aside { width: 225px; background: #2b2d30; border-right: 1px solid #393b40; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-  .pal-cat { font-size: 10px; font-weight: 800; color: #9ca3af; letter-spacing: .5px; margin-top: 6px; padding-left: 2px; text-transform: uppercase; }
+  .pal-cat { font-size: 10px; font-weight: 800; color: #9ca3af; margin-top: 6px; text-transform: uppercase; }
   .pal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .pal-btn { background: #1e1f22; border: 1px solid #393b40; color: #e5e7eb; padding: 6px 5px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pal-btn { background: #1e1f22; border: 1px solid #393b40; color: #e5e7eb; padding: 6px 5px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: left; }
   .pal-btn:hover { background: #3574f0; border-color: #3574f0; color: #fff; }
   main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .tabs { height: 36px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 6px; }
+  .tabs { height: 36px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
   .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
-  .phone { width: 310px; height: 560px; background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; box-shadow: 0 15px 40px rgba(0,0,0,.6); }
-  .screen { flex: 1; background: #000; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-  .topbar { height: 42px; background: #4f46e5; color: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 700; font-size: 13px; gap: 8px; flex-shrink: 0; }
-  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; overflow-y: auto; background: #f8fafc; position: relative; }
+  .phone { width: 310px; height: 560px; background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
+  .screen { flex: 1; background: #000; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .topbar { height: 42px; background: #1d4ed8; color: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 700; font-size: 13px; gap: 8px; }
+  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #f8fafc; }
   .canvas.pad-on { padding: 10px; gap: 8px; }
-  .el-item { position: relative; cursor: pointer; width: 100%; }
+  .el-item { width: 100%; cursor: pointer; }
   .el-item.el-wrap { width: auto; align-self: flex-start; }
-  .el-item.el-full { flex: 1; min-height: 100%; height: 100%; display: flex; flex-direction: column; }
-  .el-selected { outline: 2px dashed #3574f0; outline-offset: -2px; z-index: 5; }
+  .el-item.el-full { flex: 1; height: 100%; display: flex; flex-direction: column; }
+  .el-selected { outline: 2px dashed #3574f0; outline-offset: -2px; }
   textarea { flex: 1; background: #111317; color: #93c5fd; border: 0; padding: 12px; font-family: monospace; font-size: 12px; resize: none; outline: none; }
   .card { background: #1e1f22; border: 1px solid #393b40; border-radius: 8px; padding: 8px; font-size: 11px; }
   input[type="text"], input[type="color"], select { width: 100%; background: #111317; border: 1px solid #393b40; color: #fff; padding: 5px; border-radius: 5px; margin-top: 3px; font-size: 11px; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-  .modal { width: 100%; max-width: 390px; background: #2b2d30; color: #e5e7eb; border: 1px solid #393b40; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: #2b2d30; border: 1px solid #393b40; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
   .log { height: 64px; background: #16171a; border-top: 1px solid #393b40; padding: 5px 10px; font-family: monospace; font-size: 11px; color: #4ade80; overflow-y: auto; }
   @media (max-width: 720px) { aside { width: 170px; } }
 </style>
 </head>
 <body>
 
-<!-- 1) PANTALLA DE INICIO (ESTILO SKETCHWARE) -->
-<section id="home-screen">
-  <div class="home-top">
-    <div class="search-bar">
-      <span>☰</span>
-      <input type="text" id="search-projects" placeholder="Search for projects..." oninput="renderProjectsHome()">
-      <span>🔍</span>
+<header>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button class="btn" onclick="saveAndBack()">← Projects</button>
+    <strong style="color:#fff;font-size:12px;" id="hdr-name">DNPlus TV</strong>
+  </div>
+  <div style="display:flex;gap:5px;">
+    <button class="btn btn-green" onclick="toggleRun()" id="btn-run">Run</button>
+    <button class="btn btn-blue" onclick="downloadJson()">JSON</button>
+    <button class="btn" onclick="openAssets()">Assets</button>
+    <button class="btn" onclick="openIconLib()">ICON/Borde</button>
+    <button class="btn" onclick="openJava()">Java Op</button>
+    <button class="btn" onclick="document.getElementById('zip-in').click()">ZIP</button>
+    <button class="btn btn-blue" onclick="exportApkZip()">APK .zip</button>
+    <input type="file" id="zip-in" accept=".zip" class="hidden" onchange="importZip(event)">
+  </div>
+</header>
+
+<div class="workspace">
+  <aside>
+    <div class="pal-cat">Layouts</div>
+    <div class="pal-grid">
+      <button class="pal-btn" onclick="addEl('LinearH')">↔ Linear (H)</button>
+      <button class="pal-btn" onclick="addEl('LinearV')">↕ Linear (V)</button>
+      <button class="pal-btn" onclick="addEl('ScrollH')">⇆ HScroll</button>
+      <button class="pal-btn" onclick="addEl('ScrollV')">⇅ VScroll</button>
     </div>
-    <div class="restore-card" onclick="document.getElementById('home-json-input').click()">
-      <div class="restore-left">
-        <div class="restore-icon">↺</div>
-        <div>
-          <div style="font-weight:700;font-size:15px;">Restore Projects</div>
-          <div style="font-size:12px;color:#5b4d44;">Importá un JSON o ZIP para restaurar</div>
+
+    <div class="pal-cat">Widgets</div>
+    <div class="pal-grid">
+      <button class="pal-btn" onclick="addEl('TextView')">T TextView</button>
+      <button class="pal-btn" onclick="addEl('EditText')">✎ EditText</button>
+      <button class="pal-btn" onclick="addEl('Button')">▭ Button</button>
+      <button class="pal-btn" onclick="addEl('ImageView')">🖼 ImageView</button>
+      <button class="pal-btn" onclick="addEl('CircleView')">◯ CircleView</button>
+      <button class="pal-btn" onclick="addEl('Spinner')">▾ Spinner</button>
+      <button class="pal-btn" onclick="addEl('CheckBox')">☑ CheckBox</button>
+      <button class="pal-btn" onclick="addEl('RadioButton')">◉ RadioBtn</button>
+      <button class="pal-btn" onclick="addEl('Switch')">⏻ Switch</button>
+      <button class="pal-btn" onclick="addEl('SliderH')">─● Slider H</button>
+      <button class="pal-btn" onclick="addEl('SliderV')">│● Slider V</button>
+      <button class="pal-btn" onclick="addEl('ProgressBar')">◔ Progress</button>
+      <button class="pal-btn" onclick="addEl('ListView')">☰ ListView</button>
+      <button class="pal-btn" onclick="addEl('WebView')">🌐 WebView</button>
+      <button class="pal-btn" onclick="addEl('VideoView')">▶ VideoView</button>
+      <button class="pal-btn" onclick="addEl('CalendarView')">▦ Calendar</button>
+    </div>
+
+    <div style="display:flex;gap:4px;margin-top:4px;">
+      <button class="btn" style="flex:1;" onclick="togglePad()" id="btn-pad">Padding: OFF</button>
+      <button class="btn" style="background:#7f1d1d;" onclick="clearAll()">Limpiar</button>
+    </div>
+
+    <div class="card" style="margin-top:6px;">
+      <div style="font-weight:700;color:#fff;margin-bottom:4px;">Propiedades</div>
+      <div id="no-sel" style="color:#6b7280;">Tocá un elemento</div>
+      <div id="sel-props" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
+        <label>ID <input type="text" id="p-id" oninput="updateSel('id', this.value)"></label>
+        <label>Texto / URL <input type="text" id="p-text" oninput="updateSel('text', this.value)"></label>
+        <label>Ancho <select id="p-w" onchange="updateSel('widthMode', this.value)"><option value="match_parent">match_parent</option><option value="wrap_content">wrap_content</option></select></label>
+        <label>Alto <select id="p-h" onchange="updateSel('heightMode', this.value)"><option value="match_parent">match_parent (lleno)</option><option value="wrap_content">wrap_content</option></select></label>
+        <label>Color <input type="color" id="p-color" oninput="updateSel('color', this.value)"></label>
+        <button class="btn" style="background:#991b1b;" onclick="deleteSel()">Borrar</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="tabs">
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-blue" id="t-design" onclick="setMode('design')">Design</button>
+        <button class="btn" id="t-xml" onclick="setMode('xml')">XML</button>
+        <button class="btn" id="t-kt" onclick="setMode('kt')">MainActivity.kt</button>
+      </div>
+      <span style="font-size:10px;color:#9ca3af;">Puente activo ↔ index.html</span>
+    </div>
+
+    <div class="stage" id="v-design">
+      <div class="phone">
+        <div class="screen" id="sim-screen">
+          <div class="topbar" id="sim-topbar"><span id="sim-title">DNPlus TV</span></div>
+          <div class="canvas" id="sim-canvas"></div>
         </div>
       </div>
-      <span>›</span>
     </div>
-    <input type="file" id="home-json-input" accept=".json,.zip" class="hidden" onchange="handleHomeImport(event)">
-  </div>
 
-  <div class="home-list" id="home-tab-projects">
-    <div class="home-header-row">
-      <span>Projects</span>
-      <button class="btn" style="background:transparent;color:#2b211b;font-size:14px;" onclick="toggleSortHome()">A↓Z</button>
-    </div>
-    <div id="projects-container" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </div>
+    <textarea id="v-xml" class="hidden"></textarea>
+    <textarea id="v-kt" class="hidden"></textarea>
+    <div class="log" id="logcat">[OK] Editor cargado desde puente.</div>
+  </main>
+</div>
 
-  <div class="home-list hidden" id="home-tab-store">
-    <div class="home-header-row"><span>Store / Plantillas</span></div>
-    <div class="proj-card" onclick="createFromTemplate('DNPlus TV', 'com.dnplustv', '#1d4ed8')">
-      <div class="proj-thumb" style="background:#1d4ed8;">TV</div>
-      <div class="proj-meta">
-        <div class="proj-title">DNPlus TV Player</div>
-        <div class="proj-sub">Plantilla VideoView / Fullscreen</div>
-        <div class="proj-pkg">com.dnplustv</div>
-      </div>
-    </div>
-    <div class="proj-card" onclick="createFromTemplate('Radio DNPlus Py', 'com.dnplus.radio', '#e11d48')">
-      <div class="proj-thumb" style="background:#e11d48;">FM</div>
-      <div class="proj-meta">
-        <div class="proj-title">Radio DNPlus Py</div>
-        <div class="proj-sub">Plantilla Audio / Botones</div>
-        <div class="proj-pkg">com.dnplus.radio</div>
-      </div>
-    </div>
-  </div>
-
-  <button class="fab-new" onclick="openWizard()">+ New project</button>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-projects" onclick="switchHomeTab('projects')">
-      <span class="pill">☰</span>
-      <span>Projects</span>
-    </button>
-    <button class="nav-btn" id="nav-store" onclick="switchHomeTab('store')">
-      <span class="pill">⇄</span>
-      <span>Store</span>
-    </button>
-  </nav>
-</section>
-
-<!-- 2) SEGUNDA PANTALLA (EDITOR ESTILO ANDROID STUDIO + PALETA SKETCHWARE) -->
-<section id="editor-screen" class="hidden">
-  <header>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <button class="btn" onclick="backToHome()">← Projects</button>
-      <strong style="color:#fff;font-size:12px;"><span id="hdr-name">MiPrimeraApp</span></strong>
-    </div>
-    <div style="display:flex;gap:5px;">
-      <button class="btn btn-purple" onclick="openWizard()">Config</button>
-      <button class="btn btn-green" onclick="toggleRun()" id="btn-run">Run</button>
-      <button class="btn btn-blue" onclick="downloadJson()">JSON</button>
-      <button class="btn" onclick="proOpenAssetsModal()">Assets</button>
-      <button class="btn" onclick="proOpenIconModal()">ICON/Borde</button>
-      <button class="btn" onclick="proOpenJavaModal()">Java Op</button>
-      <button class="btn" onclick="document.getElementById('pro-zip-input').click()">ZIP</button>
-      <button class="btn btn-blue" onclick="proExportApkZip()">APK .zip</button>
-      <input type="file" id="pro-zip-input" accept=".zip" class="hidden" onchange="proImportZip(event)">
-    </div>
-  </header>
-
-  <div class="workspace">
-    <!-- PALETA IZQUIERDA COMPLETA DE SKETCHWARE -->
-    <aside>
-      <div class="pal-cat">Layouts</div>
-      <div class="pal-grid">
-        <button class="pal-btn" onclick="addEl('LinearH')">↔ Linear (H)</button>
-        <button class="pal-btn" onclick="addEl('LinearV')">↕ Linear (V)</button>
-        <button class="pal-btn" onclick="addEl('ScrollH')">⇆ HScroll</button>
-        <button class="pal-btn" onclick="addEl('ScrollV')">⇅ VScroll</button>
-      </div>
-
-      <div class="pal-cat">Widgets</div>
-      <div class="pal-grid">
-        <button class="pal-btn" onclick="addEl('TextView')">T TextView</button>
-        <button class="pal-btn" onclick="addEl('EditText')">✎ EditText</button>
-        <button class="pal-btn" onclick="addEl('Button')">▭ Button</button>
-        <button class="pal-btn" onclick="addEl('ImageView')">🖼 ImageView</button>
-        <button class="pal-btn" onclick="addEl('CircleView')">◯ CircleView</button>
-        <button class="pal-btn" onclick="addEl('Spinner')">▾ Spinner</button>
-        <button class="pal-btn" onclick="addEl('CheckBox')">☑ CheckBox</button>
-        <button class="pal-btn" onclick="addEl('RadioButton')">◉ RadioBtn</button>
-        <button class="pal-btn" onclick="addEl('Switch')">⏻ Switch</button>
-        <button class="pal-btn" onclick="addEl('SliderH')">─● Slider H</button>
-        <button class="pal-btn" onclick="addEl('SliderV')">│● Slider V</button>
-        <button class="pal-btn" onclick="addEl('ProgressBar')">◔ Progress</button>
-        <button class="pal-btn" onclick="addEl('ListView')">☰ ListView</button>
-        <button class="pal-btn" onclick="addEl('WebView')">🌐 WebView</button>
-        <button class="pal-btn" onclick="addEl('VideoView')">▶ VideoView</button>
-        <button class="pal-btn" onclick="addEl('CalendarView')">▦ Calendar</button>
-      </div>
-
-      <div style="display:flex;gap:4px;margin-top:4px;">
-        <button class="btn" style="flex:1;background:#393b40;" onclick="toggleCanvasPad()" id="btn-pad">Padding: OFF</button>
-        <button class="btn" style="background:#7f1d1d;" onclick="clearAll()">Limpiar</button>
-      </div>
-
-      <!-- PROPIEDADES DEL ELEMENTO -->
-      <div class="card" style="margin-top:6px;">
-        <div style="font-weight:700;color:#fff;margin-bottom:4px;">Propiedades</div>
-        <div id="no-sel" style="color:#6b7280;">Tocá un elemento en el celular</div>
-        <div id="sel-props" class="hidden" style="display:flex;flex-direction:column;gap:5px;">
-          <label>ID <input type="text" id="p-id" oninput="updateSel('id', this.value)"></label>
-          <label>Texto / URL <input type="text" id="p-text" oninput="updateSel('text', this.value)"></label>
-          <label>Ancho (width)
-            <select id="p-w" onchange="updateSel('widthMode', this.value)">
-              <option value="match_parent">match_parent</option>
-              <option value="wrap_content">wrap_content</option>
-            </select>
-          </label>
-          <label>Alto (height)
-            <select id="p-h" onchange="updateSel('heightMode', this.value)">
-              <option value="match_parent">match_parent (lleno)</option>
-              <option value="wrap_content">wrap_content</option>
-            </select>
-          </label>
-          <label>Color <input type="color" id="p-color" oninput="updateSel('color', this.value)"></label>
-          <button class="btn" style="background:#991b1b;margin-top:2px;" onclick="deleteSel()">Borrar elemento</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- CENTRO: DESIGN / XML / KT -->
-    <main>
-      <div class="tabs">
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-blue" id="t-design" onclick="setMode('design')">Design</button>
-          <button class="btn" id="t-xml" onclick="setMode('xml')">XML</button>
-          <button class="btn" id="t-kt" onclick="setMode('kt')">MainActivity.kt</button>
-        </div>
-        <span style="font-size:10px;color:#9ca3af;">videoview1 fullscreen listo</span>
-      </div>
-
-      <div class="stage" id="v-design">
-        <div class="phone">
-          <div class="screen" id="sim-screen">
-            <div class="topbar" id="sim-topbar"><span id="sim-title">DNPlus TV</span></div>
-            <div class="canvas" id="sim-canvas"></div>
-          </div>
-        </div>
-      </div>
-
-      <textarea id="v-xml" class="hidden"></textarea>
-      <textarea id="v-kt" class="hidden"></textarea>
-      <div class="log" id="logcat">[OK] Editor v7.4 listo.</div>
-    </main>
-  </div>
-</section>
-
-<!-- MODAL NUEVO PROYECTO -->
-<div class="modal-bg hidden" id="wizard">
+<div class="modal-bg hidden" id="pro-bg">
   <div class="modal">
-    <strong style="color:#fff;">New Project (Puente)</strong>
-    <label style="font-size:12px;">App Name <input type="text" id="w-name" value="DNPlus TV"></label>
-    <label style="font-size:12px;">Project Name <input type="text" id="w-proj" value="DNPlus_TV"></label>
-    <label style="font-size:12px;">Package Name <input type="text" id="w-pkg" value="com.dnplustv"></label>
-    <label style="font-size:12px;">Version <input type="text" id="w-ver" value="1.0 (1)"></label>
-    <label style="font-size:12px;">Color principal <input type="color" id="w-color" value="#1d4ed8"></label>
-    <label style="font-size:12px;">ICON (opcional) <input type="file" id="w-icon" accept="image/*"></label>
-    <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
-      <input type="checkbox" id="w-header" checked> Mostrar cabecera (Toolbar)
-    </label>
-    <div style="display:flex;gap:8px;margin-top:6px;">
-      <button class="btn" style="flex:1;" onclick="closeWizard()">Cancelar</button>
-      <button class="btn btn-blue" style="flex:1.5;" onclick="createAndOpenProject()">Create &amp; Edit →</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong id="pro-title" style="color:#fff;">PRO</strong>
+      <button class="btn" onclick="closePro()">X</button>
     </div>
+    <div id="pro-body" style="display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
 
 <script>
 const PROJECTS_KEY = 'dnplus_sketchware_projects_v2';
 const PUENTE_KEY = 'dnplus_puente_activo';
+const HOME_URL = 'index.html';
 
 let projects = [];
-let activeProjectId = null;
-let sortAsc = true;
-let wizardIconUrl = '';
-let canvasPadding = false;
-
-let state = {
-  id: null,
-  appName: 'DNPlus TV',
-  projectName: 'DNPlus_TV',
-  packageName: 'com.dnplustv',
-  versionLabel: '1.0 (1)',
-  codeNum: 605,
-  primaryColor: '#1d4ed8',
-  iconDataUrl: '',
-  showHeader: false,
-  isRunning: false,
-  selectedId: null,
-  elements: [
-    { id: 'videoview1', type: 'VideoView', text: 'https://www.w3schools.com/html/mov_bbb.mp4', color: '#000000', widthMode: 'match_parent', heightMode: 'match_parent' }
-  ]
-};
+let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [] };
+let pro = { borde: { color: '#393b40', radio: 20 }, assets: [], libs: [], sha1: '', customXml: null, customKt: null };
+let padOn = false;
 let counter = 1;
 
-function log(msg) {
-  const el = document.getElementById('logcat');
-  if (!el) return;
-  el.innerHTML += '<div>[' + new Date().toLocaleTimeString() + '] ' + msg + '</div>';
-  el.scrollTop = el.scrollHeight;
-}
+function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
 
-function loadProjects() {
+function loadFromBridge() {
   try { projects = JSON.parse(localStorage.getItem(PROJECTS_KEY) || '[]'); } catch { projects = []; }
-  if (!projects.length) {
-    projects = [
-      { id: 'p_605', appName: 'DNPlus TV Android', projectName: 'DNPlus_TV_ANDROID', packageName: 'com.dnplustv', versionLabel: '1.0 (1)', codeNum: 605, primaryColor: '#1d4ed8', iconDataUrl: '', showHeader: false, elements: [{ id: 'videoview1', type: 'VideoView', text: 'https://www.w3schools.com/html/mov_bbb.mp4', color: '#000000', widthMode: 'match_parent', heightMode: 'match_parent' }] },
-      { id: 'p_604', appName: 'DNPlus TV SPX', projectName: 'DNPlus_TV_XPS', packageName: 'com.dnplus.tvx', versionLabel: '2.3 (2)', codeNum: 604, primaryColor: '#0f172a', iconDataUrl: '', showHeader: true, elements: [{ id: 'wv1', type: 'WebView', text: 'file:///android_asset/index.html', color: '#1f2937', widthMode: 'match_parent', heightMode: 'match_parent' }] }
-    ];
-    saveProjects();
-  }
+  const qId = new URLSearchParams(location.search).get('project');
+  let puenteId = null;
+  try { puenteId = JSON.parse(localStorage.getItem(PUENTE_KEY) || 'null')?.projectId; } catch (_) {}
+  const targetId = qId || puenteId;
+  const found = projects.find(p => p.id === targetId) || projects[0];
+  if (found) state = { ...state, ...JSON.parse(JSON.stringify(found)) };
+  render();
 }
 
-function saveProjects() {
+function saveToBridge() {
+  if (!state.id) return;
+  const idx = projects.findIndex(p => p.id === state.id);
+  const copy = { ...state, isRunning: false, selectedId: null };
+  if (idx >= 0) projects[idx] = copy; else projects.unshift(copy);
   try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
 }
 
-function switchHomeTab(tab) {
-  document.getElementById('home-tab-projects').classList.toggle('hidden', tab !== 'projects');
-  document.getElementById('home-tab-store').classList.toggle('hidden', tab !== 'store');
-  document.getElementById('nav-projects').classList.toggle('active', tab === 'projects');
-  document.getElementById('nav-store').classList.toggle('active', tab === 'store');
-}
-
-function toggleSortHome() { sortAsc = !sortAsc; renderProjectsHome(); }
-
-function renderProjectsHome() {
-  const q = (document.getElementById('search-projects').value || '').toLowerCase().trim();
-  let list = projects.filter(p => !q || (p.appName || '').toLowerCase().includes(q) || (p.projectName || '').toLowerCase().includes(q) || (p.packageName || '').toLowerCase().includes(q));
-  list.sort((a, b) => sortAsc ? a.appName.localeCompare(b.appName) : b.appName.localeCompare(a.appName));
-  document.getElementById('projects-container').innerHTML = list.map(p => {
-    const thumb = p.iconDataUrl ? `<img src="${p.iconDataUrl}" alt="">` : `<span>${(p.appName || 'DN').slice(0, 2).toUpperCase()}</span>`;
-    return `<div class="proj-card" onclick="openProject('${p.id}')"><div class="proj-thumb" style="background:${p.primaryColor || '#1d4ed8'}">${thumb}<span class="proj-code">${p.codeNum || 601}</span></div><div class="proj-meta"><div class="proj-title">${p.appName}</div><div class="proj-sub">${p.projectName} - ${p.versionLabel}</div><div class="proj-pkg">${p.packageName}</div></div><button class="btn" style="background:#7f1d1d;" onclick="event.stopPropagation();deleteProject('${p.id}')">×</button></div>`;
-  }).join('') || '<div style="text-align:center;color:#6e5e54;padding:24px;">No hay proyectos</div>';
-}
-
-function deleteProject(id) { projects = projects.filter(p => p.id !== id); saveProjects(); renderProjectsHome(); }
-
-function openProject(id) {
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  activeProjectId = p.id;
-  state = JSON.parse(JSON.stringify(p));
-  state.isRunning = false;
-  state.selectedId = null;
-  document.getElementById('home-screen').classList.add('hidden');
-  document.getElementById('editor-screen').classList.remove('hidden');
-  render();
-  log('Abierto: ' + state.appName);
-}
-
-function backToHome() {
-  if (activeProjectId) {
-    const idx = projects.findIndex(p => p.id === activeProjectId);
-    if (idx >= 0) projects[idx] = { ...projects[idx], ...state };
-    saveProjects();
-  }
-  document.getElementById('editor-screen').classList.add('hidden');
-  document.getElementById('home-screen').classList.remove('hidden');
-  renderProjectsHome();
-}
-
-function openWizard() { wizardIconUrl = ''; document.getElementById('w-icon').value = ''; document.getElementById('wizard').classList.remove('hidden'); }
-function closeWizard() { document.getElementById('wizard').classList.add('hidden'); }
-document.getElementById('w-icon').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { wizardIconUrl = r.result; }; r.readAsDataURL(f); });
-
-function createAndOpenProject() {
-  const appName = (document.getElementById('w-name').value || 'NuevoProyecto').trim();
-  const projectName = (document.getElementById('w-proj').value || appName.replace(/\s+/g, '_')).trim();
-  const packageName = (document.getElementById('w-pkg').value || 'com.dnplus.app').trim();
-  const versionLabel = (document.getElementById('w-ver').value || '1.0 (1)').trim();
-  const primaryColor = document.getElementById('w-color').value || '#1d4ed8';
-  const showHeader = document.getElementById('w-header').checked;
-  const nextCode = (projects.reduce((m, p) => Math.max(m, Number(p.codeNum || 600)), 600)) + 1;
-  const nuevo = { id: 'p_' + Date.now(), appName, projectName, packageName, versionLabel, codeNum: nextCode, primaryColor, iconDataUrl: wizardIconUrl, showHeader, elements: [{ id: 'videoview1', type: 'VideoView', text: 'https://www.w3schools.com/html/mov_bbb.mp4', color: '#000000', widthMode: 'match_parent', heightMode: 'match_parent' }] };
-  projects.unshift(nuevo); saveProjects(); closeWizard(); openProject(nuevo.id);
-}
-
-function createFromTemplate(appName, packageName, primaryColor) {
-  const nextCode = (projects.reduce((m, p) => Math.max(m, Number(p.codeNum || 600)), 600)) + 1;
-  const nuevo = { id: 'p_' + Date.now(), appName, projectName: appName.replace(/\s+/g, '_'), packageName, versionLabel: '1.0 (1)', codeNum: nextCode, primaryColor, iconDataUrl: '', showHeader: false, elements: [{ id: 'videoview1', type: 'VideoView', text: 'https://www.w3schools.com/html/mov_bbb.mp4', color: '#000000', widthMode: 'match_parent', heightMode: 'match_parent' }] };
-  projects.unshift(nuevo); saveProjects(); openProject(nuevo.id);
-}
-
-function handleHomeImport(e) {
-  const f = e.target.files?.[0]; if (!f) return;
-  if (/\.json$/i.test(f.name)) {
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const data = JSON.parse(r.result);
-        const nuevo = { id: 'p_' + Date.now(), appName: data.appName || f.name.replace(/\.json$/i, ''), projectName: data.projectName || 'Restaurado', packageName: data.packageName || 'com.dnplus.restaurado', versionLabel: data.versionLabel || '1.0 (1)', codeNum: (projects.reduce((m, p) => Math.max(m, Number(p.codeNum || 600)), 600)) + 1, primaryColor: data.primaryColor || '#1d4ed8', iconDataUrl: data.iconDataUrl || '', showHeader: !!data.showHeader, elements: Array.isArray(data.elements) ? data.elements : [] };
-        projects.unshift(nuevo); saveProjects(); renderProjectsHome();
-      } catch { alert('JSON inválido'); }
-    };
-    r.readAsText(f);
-  } else { openProject(projects[0]?.id); proImportZip(e); }
-  e.target.value = '';
-}
-
-function toggleCanvasPad() {
-  canvasPadding = !canvasPadding;
-  document.getElementById('btn-pad').textContent = 'Padding: ' + (canvasPadding ? 'ON' : 'OFF');
-  document.getElementById('sim-canvas').classList.toggle('pad-on', canvasPadding);
-}
+function saveAndBack() { saveToBridge(); location.href = HOME_URL; }
+function togglePad() { padOn = !padOn; document.getElementById('btn-pad').textContent = 'Padding: ' + (padOn ? 'ON' : 'OFF'); document.getElementById('sim-canvas').classList.toggle('pad-on', padOn); }
 
 function setMode(mode) {
-  document.getElementById('v-design').classList.toggle('hidden', mode !== 'design');
-  document.getElementById('v-xml').classList.toggle('hidden', mode !== 'xml');
-  document.getElementById('v-kt').classList.toggle('hidden', mode !== 'kt');
-  ['design', 'xml', 'kt'].forEach(m => { document.getElementById('t-' + m).className = m === mode ? 'btn btn-blue' : 'btn'; });
-  if (mode === 'xml') document.getElementById('v-xml').value = buildXml();
-  if (mode === 'kt') document.getElementById('v-kt').value = buildKt();
+  ['design', 'xml', 'kt'].forEach(m => {
+    document.getElementById('v-' + m).classList.toggle('hidden', m !== mode);
+    document.getElementById('t-' + m).className = m === mode ? 'btn btn-blue' : 'btn';
+  });
+  if (mode === 'xml') document.getElementById('v-xml').value = pro.customXml || buildXml();
+  if (mode === 'kt') document.getElementById('v-kt').value = pro.customKt || buildKt();
 }
 
 function addEl(type) {
   counter++;
-  const isFull = type === 'VideoView' || type === 'WebView';
+  const full = type === 'VideoView' || type === 'WebView';
   state.elements.push({
     id: type === 'VideoView' && !state.elements.some(e => e.id === 'videoview1') ? 'videoview1' : type.toLowerCase() + counter,
     type,
     text: type === 'VideoView' ? 'https://www.w3schools.com/html/mov_bbb.mp4' : (type === 'WebView' ? 'file:///android_asset/index.html' : type),
-    color: type === 'Button' ? state.primaryColor : (type === 'VideoView' ? '#000000' : '#1f2937'),
-    widthMode: type === 'TextView' || type === 'CheckBox' || type === 'RadioButton' || type === 'Switch' || type === 'CircleView' ? 'wrap_content' : 'match_parent',
-    heightMode: isFull ? 'match_parent' : 'wrap_content'
+    color: type === 'Button' ? state.primaryColor : '#1f2937',
+    widthMode: ['TextView', 'CheckBox', 'RadioButton', 'Switch', 'CircleView'].includes(type) ? 'wrap_content' : 'match_parent',
+    heightMode: full ? 'match_parent' : 'wrap_content'
   });
   state.selectedId = state.elements[state.elements.length - 1].id;
-  if (isFull) { state.showHeader = false; canvasPadding = false; }
-  render();
-  log('Agregado: ' + state.selectedId);
+  if (full) { state.showHeader = false; padOn = false; }
+  saveToBridge(); render();
 }
 
-function clearAll() { state.elements = []; state.selectedId = null; render(); }
-function updateSel(prop, val) { const el = state.elements.find(x => x.id === state.selectedId); if (!el) return; el[prop] = val; if (prop === 'id') state.selectedId = val; render(false); }
-function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = null; render(); }
+function clearAll() { state.elements = []; state.selectedId = null; saveToBridge(); render(); }
+function updateSel(k, v) { const el = state.elements.find(x => x.id === state.selectedId); if (!el) return; el[k] = v; if (k === 'id') state.selectedId = v; saveToBridge(); render(false); }
+function deleteSel() { state.elements = state.elements.filter(x => x.id !== state.selectedId); state.selectedId = null; saveToBridge(); render(); }
 function toggleRun() { state.isRunning = !state.isRunning; document.getElementById('btn-run').textContent = state.isRunning ? 'Stop' : 'Run'; render(); }
 
 function buildXml() {
-  const mapTag = {
-    LinearH: 'LinearLayout', LinearV: 'LinearLayout', ScrollH: 'HorizontalScrollView', ScrollV: 'ScrollView',
-    TextView: 'TextView', EditText: 'EditText', Button: 'Button', ImageView: 'ImageView',
-    CircleView: 'de.hdodenhof.circleimageview.CircleImageView', Spinner: 'Spinner', CheckBox: 'CheckBox',
-    RadioButton: 'RadioButton', Switch: 'Switch', SliderH: 'SeekBar', SliderV: 'SeekBar',
-    ProgressBar: 'ProgressBar', ListView: 'ListView', WebView: 'WebView', VideoView: 'VideoView', CalendarView: 'CalendarView'
-  };
-  const body = state.elements.map(el => {
-    const tag = mapTag[el.type] || 'View';
-    const w = el.widthMode || 'match_parent';
-    const h = el.heightMode || (el.type === 'VideoView' || el.type === 'WebView' ? 'match_parent' : 'wrap_content');
-    const extra = el.type === 'LinearH' ? ' android:orientation="horizontal"' : (el.type === 'LinearV' ? ' android:orientation="vertical"' : (el.type === 'Button' || el.type === 'TextView' ? ` android:text="${el.text}"` : (el.type === 'EditText' ? ` android:hint="${el.text}"` : (el.type === 'SliderV' ? ' android:rotation="270"' : ''))));
-    return `  <${tag}\n    android:id="@+id/${el.id}"\n    android:layout_width="${w}"\n    android:layout_height="${h}"${extra} />`;
-  }).join('\n\n');
-  return `<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"\n  android:layout_width="match_parent"\n  android:layout_height="match_parent"\n  android:orientation="vertical">\n${body}\n</LinearLayout>`;
+  const tags = { LinearH: 'LinearLayout', LinearV: 'LinearLayout', ScrollH: 'HorizontalScrollView', ScrollV: 'ScrollView', TextView: 'TextView', EditText: 'EditText', Button: 'Button', ImageView: 'ImageView', CircleView: 'de.hdodenhof.circleimageview.CircleImageView', Spinner: 'Spinner', CheckBox: 'CheckBox', RadioButton: 'RadioButton', Switch: 'Switch', SliderH: 'SeekBar', SliderV: 'SeekBar', ProgressBar: 'ProgressBar', ListView: 'ListView', WebView: 'WebView', VideoView: 'VideoView', CalendarView: 'CalendarView' };
+  const body = state.elements.map(el => `  <${tags[el.type] || 'View'} android:id="@+id/${el.id}" android:layout_width="${el.widthMode || 'match_parent'}" android:layout_height="${el.heightMode || 'wrap_content'}" />`).join('\n');
+  return `<?xml version="1.0" encoding="utf-8"?>\n<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">\n${body}\n</LinearLayout>`;
 }
 
 function buildKt() {
@@ -453,66 +218,37 @@ function buildKt() {
 }
 
 function downloadJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (state.appName || 'proyecto') + '.json'; a.click();
+  const b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (state.appName || 'proyecto') + '.json'; a.click();
 }
 
 function render(updateInputs = true) {
   document.getElementById('hdr-name').textContent = state.appName;
   document.getElementById('sim-title').textContent = state.appName;
-  const topbar = document.getElementById('sim-topbar');
-  topbar.style.background = state.primaryColor;
-  topbar.classList.toggle('hidden', !state.showHeader);
+  const top = document.getElementById('sim-topbar');
+  top.style.background = state.primaryColor;
+  top.classList.toggle('hidden', !state.showHeader);
+  const scr = document.getElementById('sim-screen');
+  scr.style.border = `2px solid ${pro.borde.color}`;
+  scr.style.borderRadius = `${pro.borde.radio}px`;
 
   const canvas = document.getElementById('sim-canvas');
-  canvas.classList.toggle('pad-on', canvasPadding);
+  canvas.classList.toggle('pad-on', padOn);
   canvas.innerHTML = '';
-
   state.elements.forEach(el => {
-    const div = document.createElement('div');
-    const isFull = el.heightMode === 'match_parent';
-    div.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (isFull ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
-    div.onclick = () => { if (state.isRunning && el.type === 'Button') { alert('Toast: ' + el.text); return; } state.selectedId = el.id; render(); };
-
-    if (el.type === 'VideoView') {
-      div.innerHTML = `<div style="flex:1;width:100%;min-height:${isFull ? '100%' : '200px'};background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
-        <video src="${el.text}" style="width:100%;height:100%;object-fit:cover;" controls playsinline></video>
-        <span style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,.6);font-size:10px;padding:2px 6px;border-radius:4px;">${el.id}</span>
-      </div>`;
-    } else if (el.type === 'WebView') {
-      div.innerHTML = `<div style="flex:1;width:100%;min-height:${isFull ? '100%' : '240px'};background:#fff;color:#1e293b;display:flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;font-size:12px;">WebView: ${el.text}</div>`;
-    } else if (el.type === 'TextView') {
-      div.innerHTML = `<div style="color:${el.color};font-size:15px;font-weight:600;padding:4px 6px;">${el.text}</div>`;
-    } else if (el.type === 'Button') {
-      div.innerHTML = `<button style="width:100%;padding:10px;border:0;border-radius:8px;background:${el.color};color:#fff;font-weight:600;">${el.text}</button>`;
-    } else if (el.type === 'EditText') {
-      div.innerHTML = `<input type="text" placeholder="${el.text}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#111;">`;
-    } else if (el.type === 'ImageView') {
-      div.innerHTML = `<div style="height:100px;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:12px;border:1px dashed #94a3b8;">🖼 ImageView (${el.id})</div>`;
-    } else if (el.type === 'CircleView') {
-      div.innerHTML = `<div style="width:68px;height:68px;border-radius:999px;background:${el.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin:4px;">Circle</div>`;
-    } else if (el.type === 'Spinner') {
-      div.innerHTML = `<select style="background:#fff;color:#111;border:1px solid #cbd5e1;padding:8px;"><option>${el.text} ▾</option></select>`;
-    } else if (el.type === 'CheckBox') {
-      div.innerHTML = `<label style="display:flex;gap:6px;align-items:center;color:#111;padding:4px;"><input type="checkbox" checked>${el.text}</label>`;
-    } else if (el.type === 'RadioButton') {
-      div.innerHTML = `<label style="display:flex;gap:6px;align-items:center;color:#111;padding:4px;"><input type="radio" checked>${el.text}</label>`;
-    } else if (el.type === 'Switch') {
-      div.innerHTML = `<label style="display:flex;gap:6px;align-items:center;color:#111;padding:4px;"><input type="checkbox" checked> ${el.text}</label>`;
-    } else if (el.type === 'SliderH') {
-      div.innerHTML = `<input type="range" min="0" max="100" value="50" style="width:100%;">`;
-    } else if (el.type === 'SliderV') {
-      div.innerHTML = `<div style="height:90px;display:flex;align-items:center;justify-content:center;"><input type="range" min="0" max="100" value="50" style="transform:rotate(-90deg);width:80px;"></div>`;
-    } else if (el.type === 'ProgressBar') {
-      div.innerHTML = `<div style="padding:8px;text-align:center;color:${el.color};font-size:12px;">◔ Cargando...</div>`;
-    } else if (el.type === 'ListView') {
-      div.innerHTML = `<div style="border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;padding:6px;"><div>• Item 1</div><div>• Item 2</div><div>• Item 3</div></div>`;
-    } else if (el.type === 'CalendarView') {
-      div.innerHTML = `<div style="border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:11px;padding:10px;text-align:center;">▦ CalendarView</div>`;
-    } else {
-      div.innerHTML = `<div style="border:2px dashed #0284c7;background:rgba(2,132,199,.06);color:#0369a1;padding:10px;font-size:11px;">${el.type} (${el.id})</div>`;
-    }
-    canvas.appendChild(div);
+    const full = el.heightMode === 'match_parent';
+    const d = document.createElement('div');
+    d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
+    d.onclick = () => { if (state.isRunning && el.type === 'Button') { alert('Toast: ' + el.text); return; } state.selectedId = el.id; render(); };
+    if (el.type === 'VideoView') d.innerHTML = `<video src="${el.text}" style="width:100%;height:100%;object-fit:cover;background:#000;" controls playsinline></video>`;
+    else if (el.type === 'WebView') d.innerHTML = `<div style="flex:1;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:12px;">WebView: ${el.text}</div>`;
+    else if (el.type === 'Button') d.innerHTML = `<button style="width:100%;padding:10px;border:0;border-radius:8px;background:${el.color};color:#fff;font-weight:600;">${el.text}</button>`;
+    else if (el.type === 'CircleView') d.innerHTML = `<div style="width:68px;height:68px;border-radius:999px;background:${el.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin:4px;">Circle</div>`;
+    else if (el.type === 'Spinner') d.innerHTML = `<select style="background:#fff;color:#111;padding:8px;"><option>${el.text} ▾</option></select>`;
+    else if (el.type === 'SliderH') d.innerHTML = `<input type="range" min="0" max="100" value="50" style="width:100%;">`;
+    else if (el.type === 'SliderV') d.innerHTML = `<div style="height:80px;display:flex;align-items:center;"><input type="range" style="transform:rotate(-90deg);width:70px;"></div>`;
+    else d.innerHTML = `<div style="padding:8px;color:${el.color};font-size:12px;">${el.type}: ${el.text}</div>`;
+    canvas.appendChild(d);
   });
 
   const sel = state.elements.find(x => x.id === state.selectedId);
@@ -525,120 +261,56 @@ function render(updateInputs = true) {
     document.getElementById('p-h').value = sel.heightMode || 'wrap_content';
     document.getElementById('p-color').value = sel.color || '#1d4ed8';
   }
-  document.getElementById('v-xml').value = buildXml();
-  document.getElementById('v-kt').value = buildKt();
+  document.getElementById('v-xml').value = pro.customXml || buildXml();
+  document.getElementById('v-kt').value = pro.customKt || buildKt();
 }
 
-loadProjects();
-renderProjectsHome();
-</script>
+function openPro(t, h) { document.getElementById('pro-title').textContent = t; document.getElementById('pro-body').innerHTML = h; document.getElementById('pro-bg').classList.remove('hidden'); }
+function closePro() { document.getElementById('pro-bg').classList.add('hidden'); }
 
-<!-- BLOQUE PRO AISLADO -->
-<script>
-(() => {
-  const PRO_ICON_PACK = [
-    { id: 'android', label: 'Android', bg: '#3ddc84', txt: 'AN' },
-    { id: 'tv', label: 'TV', bg: '#2563eb', txt: 'TV' },
-    { id: 'radio', label: 'Radio', bg: '#e11d48', txt: 'FM' },
-    { id: 'music', label: 'Música', bg: '#9333ea', txt: 'MP' },
-    { id: 'chat', label: 'Chat', bg: '#16a34a', txt: 'CH' }
-  ];
-  const PRO_LIBS = [
-    'androidx.media3:media3-exoplayer:1.11.2',
-    'com.google.firebase:firebase-auth:23.0.0',
-    'com.squareup.okhttp3:okhttp:4.12.0'
-  ];
-  const pro = { iconPackId: 'android', iconBg: '#1d4ed8', customIconDataUrl: '', borde: { color: '#393b40', grosor: 2, radio: 20 }, assets: [], selectedLibs: [], sha1: '', customXml: null, customKt: null };
+function openIconLib() {
+  const libs = ['androidx.media3:media3-exoplayer:1.11.2', 'com.google.firebase:firebase-auth:23.0.0', 'com.squareup.okhttp3:okhttp:4.12.0'];
+  openPro('ICON / Borde / Libs / SHA-1', `
+    <div style="display:flex;gap:8px;"><label style="flex:1;">Borde <input type="color" id="b-col" value="${pro.borde.color}"></label><label style="flex:1;">Radio <input type="text" id="b-rad" value="${pro.borde.radio}"></label></div>
+    <button class="btn btn-blue" onclick="pro.borde.color=b_col.value;pro.borde.radio=+b_rad.value||20;render();">Aplicar</button>
+    ${libs.map(d => `<label style="display:flex;gap:6px;"><input type="checkbox" ${pro.libs.includes(d) ? 'checked' : ''} onchange="pro.libs=this.checked?[...new Set([...pro.libs,'${d}'])]:pro.libs.filter(x=>x!=='${d}')">${d}</label>`).join('')}
+    <div style="display:flex;gap:6px;"><input type="text" id="sha1-v" value="${pro.sha1}" placeholder="SHA-1"><button class="btn btn-green" onclick="genSha1()">Gen</button></div>
+  `);
+}
+async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; }
+function openAssets() { openPro('Assets', `<input type="file" multiple onchange="addAssets(event)"><div>${pro.assets.map(a => a.name).join(', ') || 'Sin assets'}</div>`); }
+async function addAssets(e) { for (const f of [...e.target.files]) pro.assets.push({ name: f.name, text: await f.text() }); openAssets(); }
+function openJava() { openPro('Java Op', `<textarea id="j-in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;closePro();">Inyectar</button>`); }
 
-  function proEsc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function proEnsureModal() {
-    let bg = document.getElementById('pro-modal-bg');
-    if (bg) return bg;
-    bg = document.createElement('div');
-    bg.id = 'pro-modal-bg';
-    bg.className = 'modal-bg hidden';
-    bg.innerHTML = `<div class="modal" style="max-width:460px;max-height:88vh;overflow-y:auto;"><div style="display:flex;justify-content:space-between;align-items:center;"><strong id="pro-modal-title" style="color:#fff;">PRO</strong><button class="btn" onclick="proCloseModal()">X</button></div><div id="pro-modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:12px;"></div></div>`;
-    document.body.appendChild(bg);
-    return bg;
-  }
-  function proOpenModal(title, html) { const bg = proEnsureModal(); document.getElementById('pro-modal-title').textContent = title; document.getElementById('pro-modal-body').innerHTML = html; bg.classList.remove('hidden'); }
-  window.proCloseModal = () => { const bg = document.getElementById('pro-modal-bg'); if (bg) bg.classList.add('hidden'); };
+async function ensureZip() {
+  if (window.JSZip) return true;
+  await new Promise(r => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+  return !!window.JSZip;
+}
+async function importZip(e) {
+  const f = e.target.files?.[0]; if (!f || !(await ensureZip())) return;
+  const z = await window.JSZip.loadAsync(await f.arrayBuffer());
+  const x = Object.keys(z.files).find(k => /layout\/.*\.xml$/i.test(k));
+  const k = Object.keys(z.files).find(k => /MainActivity\.(kt|java)$/i.test(k));
+  if (x) pro.customXml = await z.files[x].async('string');
+  if (k) pro.customKt = await z.files[k].async('string');
+  render(); log('ZIP importado'); e.target.value = '';
+}
+async function exportApkZip() {
+  if (!(await ensureZip())) return log('Sin JSZip');
+  const pkg = (state.packageName || 'com.dnplus.app').replace(/[^a-z0-9.]/gi, '');
+  const z = new window.JSZip();
+  z.file('settings.gradle', `rootProject.name = "${state.appName}"\ninclude ':app'\n`);
+  z.file('app/build.gradle', `plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }\nandroid { namespace '${pkg}'; compileSdk 34; defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" } }\ndependencies {\n${pro.libs.map(d => `  implementation '${d}'`).join('\n')}\n}\n`);
+  z.file('app/src/main/res/layout/activity_main.xml', pro.customXml || buildXml());
+  z.file(`app/src/main/java/${pkg.replace(/\./g, '/')}/MainActivity.kt`, pro.customKt || buildKt());
+  for (const a of pro.assets) z.file(`app/src/main/assets/${a.name}`, a.text || '');
+  const b = await z.generateAsync({ type: 'blob' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${state.appName}-build-apk.zip`; a.click();
+  log('APK ZIP exportado');
+}
 
-  function proApplyVisuals() {
-    const screen = document.getElementById('sim-screen');
-    if (screen) { screen.style.border = `${Number(pro.borde.grosor || 0)}px solid ${pro.borde.color}`; screen.style.borderRadius = `${Number(pro.borde.radio ?? 20)}px`; }
-    const topbar = document.getElementById('sim-topbar');
-    if (topbar && typeof state !== 'undefined') {
-      const pack = PRO_ICON_PACK.find(p => p.id === pro.iconPackId) || PRO_ICON_PACK[0];
-      const badge = state.iconDataUrl ? `<img src="${state.iconDataUrl}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;">` : `<span style="width:22px;height:22px;border-radius:6px;background:${pro.iconBg || pack.bg};display:inline-flex;align-items:center;justify-content:center;font-size:10px;">${pack.txt}</span>`;
-      topbar.innerHTML = `${badge}<span id="sim-title">${proEsc(state.appName)}</span>`;
-      topbar.style.background = state.primaryColor;
-      topbar.classList.toggle('hidden', !state.showHeader);
-    }
-  }
-
-  window.proOpenIconModal = () => {
-    const packBtns = PRO_ICON_PACK.map(p => `<button class="btn" style="background:${p.bg};color:#fff;" onclick="proSetPack('${p.id}','${p.bg}')">${p.label}</button>`).join('');
-    const libChecks = PRO_LIBS.map(dep => `<label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" ${pro.selectedLibs.includes(dep) ? 'checked' : ''} onchange="proToggleLib('${dep}',this.checked)"><span>${dep}</span></label>`).join('');
-    proOpenModal('ICON, Borde, Librerías & SHA-1', `<div style="display:flex;gap:6px;flex-wrap:wrap;">${packBtns}</div><div style="display:flex;gap:8px;"><label style="flex:1;">Color borde <input type="color" id="pro-b-col" value="${pro.borde.color}"></label><label style="flex:1;">Radio <input type="text" id="pro-b-rad" value="${pro.borde.radio}"></label></div><button class="btn btn-blue" onclick="proSaveBorder()">Aplicar borde</button><div class="card">${libChecks}</div><div style="display:flex;gap:6px;"><input type="text" id="pro-sha1-inp" value="${proEsc(pro.sha1)}" placeholder="SHA-1"><button class="btn btn-green" onclick="proGenSha1()">Gen SHA-1</button></div>`);
-  };
-  window.proSetPack = (id, bg) => { pro.iconPackId = id; pro.iconBg = bg; state.iconDataUrl = ''; state.primaryColor = bg; proApplyVisuals(); render(false); };
-  window.proSaveBorder = () => { pro.borde.color = document.getElementById('pro-b-col').value; pro.borde.radio = Number(document.getElementById('pro-b-rad').value || 20); proApplyVisuals(); log('[PRO] Borde actualizado'); };
-  window.proToggleLib = (dep, checked) => { if (checked && !pro.selectedLibs.includes(dep)) pro.selectedLibs.push(dep); else pro.selectedLibs = pro.selectedLibs.filter(x => x !== dep); };
-  window.proGenSha1 = async () => { const seed = (document.getElementById('pro-sha1-inp')?.value || state.packageName || 'dnplus').trim(); const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(seed)); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('pro-sha1-inp').value = pro.sha1; log('[PRO] SHA-1: ' + pro.sha1); };
-
-  window.proOpenAssetsModal = () => {
-    const list = pro.assets.map((a, i) => `<div style="display:flex;justify-content:space-between;background:#1e1f22;padding:4px 8px;border-radius:6px;"><span>${proEsc(a.name)}</span><button class="btn" style="background:#7f1d1d;" onclick="proDelAsset(${i})">x</button></div>`).join('') || '<div style="color:#6b7280;">Sin assets</div>';
-    proOpenModal('Assets', `<input type="file" multiple onchange="proUploadAssets(event)"><input type="text" id="pro-asset-name" value="index.html"><textarea id="pro-asset-code" style="min-height:100px;border-radius:6px;"></textarea><button class="btn btn-green" onclick="proSaveAssetText()">Guardar asset</button>${list}`);
-  };
-  window.proUploadAssets = async (e) => { for (const f of [...(e.target.files || [])]) { const isText = /\.(html?|css|js|json|m3u8?|txt|xml|svg)$/i.test(f.name); pro.assets.push({ name: f.name, isText, text: isText ? await f.text() : '', b64: '' }); } proOpenAssetsModal(); };
-  window.proSaveAssetText = () => { const name = (document.getElementById('pro-asset-name').value || 'index.html').trim(); const text = document.getElementById('pro-asset-code').value || ''; const idx = pro.assets.findIndex(a => a.name === name); const item = { name, isText: true, text, b64: '' }; if (idx >= 0) pro.assets[idx] = item; else pro.assets.push(item); proOpenAssetsModal(); };
-  window.proDelAsset = (i) => { pro.assets.splice(i, 1); proOpenAssetsModal(); };
-
-  window.proOpenJavaModal = () => proOpenModal('Operador Java', `<input type="text" id="pro-java-fn" value="onEventoJava"><textarea id="pro-java-in" style="min-height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="proBuildJava()">Generar</button><textarea id="pro-java-out" style="min-height:100px;border-radius:6px;"></textarea>`);
-  window.proBuildJava = () => { const fn = (document.getElementById('pro-java-fn').value || 'onEventoJava').replace(/[^a-zA-Z0-9_]/g, ''); const body = (document.getElementById('pro-java-in').value || '// codigo').split(/\r?\n/).map(l => '    ' + l).join('\n'); const out = `public void ${fn}(Object data) {\n  runOnUiThread(() -> {\n${body}\n  });\n}`; document.getElementById('pro-java-out').value = out; pro.customKt = buildKt() + '\n\n/*\n' + out + '\n*/\n'; document.getElementById('v-kt').value = pro.customKt; };
-
-  async function proEnsureJsZip() {
-    if (window.JSZip) return true;
-    await new Promise(res => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
-    return !!window.JSZip;
-  }
-  window.proImportZip = async (e) => {
-    const file = e.target.files?.[0]; if (!file) return;
-    if (!(await proEnsureJsZip())) return log('[PRO] Sin JSZip');
-    const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
-    const keys = Object.keys(zip.files).filter(k => !zip.files[k].dir);
-    const xmlKey = keys.find(k => /layout\/.*\.xml$/i.test(k));
-    const ktKey = keys.find(k => /MainActivity\.(kt|java)$/i.test(k));
-    if (xmlKey) pro.customXml = await zip.files[xmlKey].async('string');
-    if (ktKey) pro.customKt = await zip.files[ktKey].async('string');
-    for (const k of keys) if (/assets\/.+/i.test(k)) pro.assets.push({ name: k.split('/').pop(), isText: true, text: await zip.files[k].async('string'), b64: '' });
-    if (pro.customXml) document.getElementById('v-xml').value = pro.customXml;
-    if (pro.customKt) document.getElementById('v-kt').value = pro.customKt;
-    log('[PRO] ZIP importado: ' + file.name);
-    e.target.value = '';
-  };
-  window.proExportApkZip = async () => {
-    if (!(await proEnsureJsZip())) return log('[PRO] Sin JSZip');
-    const pkg = (state.packageName || 'com.dnplus.app').replace(/[^a-z0-9.]/gi, '');
-    const pkgPath = pkg.replace(/\./g, '/');
-    const safe = (state.appName || 'MiApp').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const zip = new window.JSZip();
-    zip.file('settings.gradle', `rootProject.name = "${safe}"\ninclude ':app'\n`);
-    zip.file('app/build.gradle', `plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }\nandroid { namespace '${pkg}'; compileSdk 34; defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" } }\ndependencies {\n${pro.selectedLibs.map(d => `  implementation '${d}'`).join('\n')}\n}\n`);
-    zip.file('app/src/main/res/layout/activity_main.xml', pro.customXml || buildXml());
-    zip.file(`app/src/main/java/${pkgPath}/MainActivity.kt`, pro.customKt || buildKt());
-    zip.file('app/src/main/res/values/strings.xml', `<resources><string name="app_name">${proEsc(state.appName)}</string><string name="sha1">${proEsc(pro.sha1)}</string></resources>\n`);
-    for (const a of pro.assets) zip.file(`app/src/main/assets/${a.name}`, a.text || '');
-    zip.file('.github/workflows/build-apk.yml', `name: Build APK\non:\n  workflow_dispatch:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: '17'\n      - run: ./gradlew assembleDebug\n`);
-    const blob = await zip.generateAsync({ type: 'blob' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${safe}-build-apk.zip`; a.click();
-    log('[PRO] Exportado ' + a.download);
-  };
-
-  const origRender = render;
-  window.render = function (updateInputs = true) { origRender(updateInputs); proApplyVisuals(); };
-})();
+loadFromBridge();
 </script>
 </body>
 </html>
