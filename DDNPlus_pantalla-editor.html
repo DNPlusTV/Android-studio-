@@ -33,7 +33,7 @@
   .phone { width: min(360px, 100%); height: min(560px, 100%); background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
   .screen { flex: 1; background: #000; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
   .topbar { height: 42px; background: #1d4ed8; color: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 700; font-size: 13px; gap: 8px; }
-  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #5b8db8; }
+  .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #5b8db8; position: relative; }
   .canvas.pad-on { padding: 10px; gap: 8px; }
   .canvas.drag-over { outline: 2px solid #93c5fd; outline-offset: -2px; }
   .el-item { width: 100%; cursor: grab; transition: transform .12s ease, opacity .12s ease; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -41,9 +41,11 @@
   .el-item:active { cursor: grabbing; }
   .el-item.el-wrap { width: auto; align-self: flex-start; }
   .el-item.el-full { flex: 1; height: 100%; display: flex; flex-direction: column; }
+  .el-item.el-overlay-full { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 20; }
   .el-selected { outline: 2px dashed #ffffff; outline-offset: -3px; }
 
   .wv-box { flex: 1; min-height: 180px; width: 100%; background: #5b8db8; color: #16202a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; }
+  .wv-box.wv-transparent { background: transparent !important; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
   .wv-main { font-size: 13px; font-weight: 700; }
   .wv-sub { font-size: 10px; opacity: .78; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -220,6 +222,8 @@
     <button class="chip" id="chip-event" onclick="openEventoPage()">Event → evento.html</button>
   </div>
   <div class="slider-strip" id="prop-slider">
+    <button class="tile" onclick="toggleWebViewFullscreen()"><span>⛶</span><span>Full Screen</span></button>
+    <button class="tile" onclick="toggleWebViewTransparent()"><span>◫</span><span>Transparente</span></button>
     <button class="tile" onclick="cycleType()"><span>⇄</span><span>Convert</span></button>
     <button class="tile" onclick="openDimModal('width')"><span>|↔|</span><span>Width</span></button>
     <button class="tile" onclick="openDimModal('height')"><span>↕</span><span>Height</span></button>
@@ -325,14 +329,22 @@ let isDirty = false;
 let dimTarget = 'width';
 let debugApkBlob = null;
 let draggingElementId = null;
+let autoSaveTimer = null;
 
 function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
 
 function markDirty() {
   isDirty = true;
   const b = document.getElementById('dirty-badge');
-  b.textContent = 'Cambios sin guardar •';
+  b.textContent = 'Guardando...';
   b.style.color = '#fbbf24';
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    saveToBridge(false);
+    const badge = document.getElementById('dirty-badge');
+    badge.textContent = 'Guardado auto ✓';
+    badge.style.color = '#4ade80';
+  }, 500);
 }
 
 function showTrashFloat(show) {
@@ -386,8 +398,8 @@ function saveToBridge(notify = false) {
   } catch (_) {}
   isDirty = false;
   const b = document.getElementById('dirty-badge');
-  b.textContent = 'Ref: assets.html · evento.html';
-  b.style.color = '#9ca3af';
+  b.textContent = 'Guardado auto ✓';
+  b.style.color = '#4ade80';
   if (notify) log('Guardado en puente (' + state.appName + ')');
 }
 
@@ -496,7 +508,8 @@ function addEl(type) {
     widthMode: ['TextView', 'CheckBox', 'RadioButton', 'Switch', 'CircleView'].includes(type) ? 'wrap_content' : 'match_parent',
     heightMode: full ? 'match_parent' : 'wrap_content',
     customWidth: '', customHeight: '',
-    padding: 0, gravity: 'center', weight: 0, bgResource: 'none', rotate: 0, alpha: 1, tx: 0, ty: 0
+    padding: 0, gravity: 'center', weight: 0, bgResource: 'none', rotate: 0, alpha: 1, tx: 0, ty: 0,
+    fullscreenOverlay: false, transparentBg: false
   });
   state.selectedId = id;
   inspectorOpen = true;
@@ -513,6 +526,31 @@ function toggleMoreFields() {
   showMoreFields = !showMoreFields;
   document.getElementById('float-fields').classList.toggle('hidden', !showMoreFields);
   document.getElementById('layer-list').classList.toggle('hidden', !showMoreFields);
+}
+
+function toggleWebViewFullscreen() {
+  const el = getSel();
+  if (!el) return;
+  el.fullscreenOverlay = !el.fullscreenOverlay;
+  if (el.fullscreenOverlay) {
+    el.widthMode = 'match_parent';
+    el.heightMode = 'match_parent';
+    state.showHeader = false;
+    padOn = false;
+  }
+  markDirty();
+  render();
+  log(`${el.id} pantalla completa: ${el.fullscreenOverlay ? 'ON' : 'OFF'}`);
+}
+
+function toggleWebViewTransparent() {
+  const el = getSel();
+  if (!el) return;
+  el.transparentBg = !el.transparentBg;
+  el.color = el.transparentBg ? 'transparent' : '#5b8db8';
+  markDirty();
+  render();
+  log(`${el.id} transparente: ${el.transparentBg ? 'ON' : 'OFF'}`);
 }
 
 function openDimModal(target) {
@@ -635,6 +673,7 @@ function render(updateInputs = true) {
 
   const canvas = document.getElementById('sim-canvas');
   canvas.classList.toggle('pad-on', padOn);
+  canvas.style.background = state.elements.some(e => e.transparentBg) ? 'transparent' : '#5b8db8';
   canvas.innerHTML = '';
   state.elements.forEach(el => {
     const full = el.heightMode === 'match_parent';
@@ -642,13 +681,14 @@ function render(updateInputs = true) {
     d.draggable = !state.isRunning;
     d.dataset.type = el.type;
     d.dataset.text = el.text || '';
-    d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
+    d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (el.fullscreenOverlay ? ' el-overlay-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
     if (el.widthMode === 'custom' && el.customWidth) d.style.width = el.customWidth.replace('dp', 'px');
     if (el.heightMode === 'custom' && el.customHeight) { d.style.height = el.customHeight.replace('dp', 'px'); d.classList.remove('el-full'); }
     d.style.padding = (el.padding || 0) + 'px';
     d.style.opacity = el.alpha ?? 1;
     d.style.transform = `translate(${el.tx || 0}px, ${el.ty || 0}px) rotate(${el.rotate || 0}deg)`;
     if (el.weight) d.style.flex = String(el.weight);
+    if (el.transparentBg) d.style.background = 'transparent';
 
     bindElementDrag(d, el.id);
 
@@ -656,7 +696,9 @@ function render(updateInputs = true) {
     else if (el.type === 'WebView') {
       const label = showIdLabel ? el.id : 'WebView';
       const extraStyle = el.bgResource === 'rounded' ? 'border-radius:16px;' : (el.bgResource === 'outline' ? 'border:2px solid #fff;' : '');
-      d.innerHTML = `<div class="wv-box" style="background:${el.color || '#5b8db8'};align-items:${el.gravity || 'center'};${extraStyle}"><div class="wv-main">${label}</div><div class="wv-sub">${el.text || 'webview1'}</div></div>`;
+      const bgStyle = el.transparentBg ? 'background:transparent;' : `background:${el.color || '#5b8db8'};`;
+      const trClass = el.transparentBg ? ' wv-transparent' : '';
+      d.innerHTML = `<div class="wv-box${trClass}" style="${bgStyle}align-items:${el.gravity || 'center'};${extraStyle}"><div class="wv-main">${label}</div><div class="wv-sub">${el.text || 'webview1'}</div></div>`;
     }
     else if (el.type === 'Button') d.innerHTML = `<button style="width:100%;padding:10px;border:0;border-radius:8px;background:${el.color};color:#fff;font-weight:600;">${el.text}</button>`;
     else if (el.type === 'CircleView') d.innerHTML = `<div style="width:68px;height:68px;border-radius:999px;background:${el.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;margin:4px;">Circle</div>`;
@@ -681,7 +723,7 @@ function render(updateInputs = true) {
       document.getElementById('p-text').value = sel.text;
       document.getElementById('p-w').value = sel.widthMode || 'match_parent';
       document.getElementById('p-h').value = sel.heightMode || 'wrap_content';
-      document.getElementById('p-color').value = sel.color || '#5b8db8';
+      document.getElementById('p-color').value = (sel.color && sel.color.startsWith('#')) ? sel.color : '#5b8db8';
       document.getElementById('p-label').value = showIdLabel ? 'id' : 'type';
     }
   }
