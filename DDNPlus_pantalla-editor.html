@@ -19,19 +19,26 @@
   aside { width: 124px; flex-shrink: 0; background: #2b2d30; border-right: 1px solid #393b40; padding: 6px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .pal-cat { font-size: 9px; font-weight: 800; color: #9ca3af; margin-top: 4px; text-transform: uppercase; letter-spacing: .3px; }
   .pal-list { display: flex; flex-direction: column; gap: 3px; }
-  .pal-btn { width: 100%; background: #1e1f22; border: 1px solid #393b40; color: #e5e7eb; padding: 5px 6px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pal-btn { width: 100%; background: #1e1f22; border: 1px solid #393b40; color: #e5e7eb; padding: 5px 6px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none; }
   .pal-btn:hover { background: #3574f0; border-color: #3574f0; color: #fff; }
 
   main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
   .tabs { height: 36px; background: #2b2d30; border-bottom: 1px solid #393b40; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; gap: 6px; overflow-x: auto; }
-  .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 10px 18px; overflow: auto; }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 10px 18px; overflow: auto; gap: 8px; }
 
-  .phone { width: min(360px, 100%); height: min(600px, 100%); background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
+  .dnd-bar { width: min(360px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .drop-zone { border: 1.5px dashed #4b5563; border-radius: 10px; padding: 6px 8px; font-size: 10px; font-weight: 700; text-align: center; color: #d1d5db; background: #25272b; transition: .15s ease; }
+  .drop-zone.over-load { border-color: #3574f0; background: rgba(53,116,240,.22); color: #fff; }
+
+  .phone { width: min(360px, 100%); height: min(560px, 100%); background: #111; border-radius: 28px; padding: 8px; display: flex; flex-direction: column; }
   .screen { flex: 1; background: #000; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
   .topbar { height: 42px; background: #1d4ed8; color: #fff; display: flex; align-items: center; padding: 0 10px; font-weight: 700; font-size: 13px; gap: 8px; }
   .canvas { flex: 1; padding: 0; margin: 0; display: flex; flex-direction: column; overflow-y: auto; background: #5b8db8; }
   .canvas.pad-on { padding: 10px; gap: 8px; }
-  .el-item { width: 100%; cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
+  .canvas.drag-over { outline: 2px solid #93c5fd; outline-offset: -2px; }
+  .el-item { width: 100%; cursor: grab; transition: transform .12s ease, opacity .12s ease; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .el-item * { pointer-events: none; }
+  .el-item:active { cursor: grabbing; }
   .el-item.el-wrap { width: auto; align-self: flex-start; }
   .el-item.el-full { flex: 1; height: 100%; display: flex; flex-direction: column; }
   .el-selected { outline: 2px dashed #ffffff; outline-offset: -3px; }
@@ -40,7 +47,33 @@
   .wv-main { font-size: 13px; font-weight: 700; }
   .wv-sub { font-size: 10px; opacity: .78; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* INSPECTOR FLOTANTE CON SLIDER HORIZONTAL */
+  /* PAPELERA ROJA FLOTANTE AL ARRASTRAR */
+  .trash-float {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) scale(1);
+    background: #dc2626;
+    color: #fff;
+    border: 2px solid #fca5a5;
+    border-radius: 999px;
+    padding: 13px 24px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 12px 30px rgba(220, 38, 38, .65);
+    z-index: 9999;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .trash-float.active {
+    transform: translateX(-50%) scale(1.14);
+    background: #7f1d1d;
+    border-color: #fff;
+  }
+
+  /* INSPECTOR FLOTANTE POR PROYECTO */
   .float-sheet { position: fixed; left: 10px; right: 10px; bottom: 10px; max-width: 580px; margin: 0 auto; background: #f3f4f6; color: #111827; border-radius: 18px 18px 14px 14px; box-shadow: 0 14px 36px rgba(0,0,0,.55); border: 1px solid #d1d5db; padding: 10px 12px 12px; z-index: 45; display: flex; flex-direction: column; gap: 8px; }
   .sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sheet-id { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
@@ -88,9 +121,9 @@
   <div style="display:flex;gap:5px;">
     <button class="btn btn-green" onclick="openRunModal()" id="btn-run">Run</button>
     <button class="btn btn-blue" onclick="downloadJson()">JSON</button>
-    <button class="btn" onclick="openAssets()">Assets</button>
+    <button class="btn" onclick="openAssetsPage()">Assets</button>
     <button class="btn" onclick="openIconLib()">ICON/Borde</button>
-    <button class="btn" onclick="openJava()">Java Op</button>
+    <button class="btn" onclick="openEventoPage()">Evento</button>
     <button class="btn" onclick="document.getElementById('zip-in').click()">ZIP</button>
     <button class="btn btn-blue" onclick="exportApkZip()">APK .zip</button>
     <input type="file" id="zip-in" accept=".zip" class="hidden" onchange="importZip(event)">
@@ -98,33 +131,33 @@
 </header>
 
 <div class="workspace">
-  <aside>
+  <aside id="palette">
     <div class="pal-cat">Layouts</div>
     <div class="pal-list">
-      <button class="pal-btn" onclick="addEl('LinearH')">↔ Linear (H)</button>
-      <button class="pal-btn" onclick="addEl('LinearV')">↕ Linear (V)</button>
-      <button class="pal-btn" onclick="addEl('ScrollH')">⇆ HScroll</button>
-      <button class="pal-btn" onclick="addEl('ScrollV')">⇅ VScroll</button>
+      <button class="pal-btn" draggable="true" data-type="LinearH" onclick="addEl('LinearH')">↔ Linear (H)</button>
+      <button class="pal-btn" draggable="true" data-type="LinearV" onclick="addEl('LinearV')">↕ Linear (V)</button>
+      <button class="pal-btn" draggable="true" data-type="ScrollH" onclick="addEl('ScrollH')">⇆ HScroll</button>
+      <button class="pal-btn" draggable="true" data-type="ScrollV" onclick="addEl('ScrollV')">⇅ VScroll</button>
     </div>
 
     <div class="pal-cat">Widgets</div>
     <div class="pal-list">
-      <button class="pal-btn" onclick="addEl('TextView')">T TextView</button>
-      <button class="pal-btn" onclick="addEl('EditText')">✎ EditText</button>
-      <button class="pal-btn" onclick="addEl('Button')">▭ Button</button>
-      <button class="pal-btn" onclick="addEl('ImageView')">🖼 ImageView</button>
-      <button class="pal-btn" onclick="addEl('CircleView')">◯ CircleView</button>
-      <button class="pal-btn" onclick="addEl('Spinner')">▾ Spinner</button>
-      <button class="pal-btn" onclick="addEl('CheckBox')">☑ CheckBox</button>
-      <button class="pal-btn" onclick="addEl('RadioButton')">◉ RadioBtn</button>
-      <button class="pal-btn" onclick="addEl('Switch')">⏻ Switch</button>
-      <button class="pal-btn" onclick="addEl('SliderH')">─● Slider H</button>
-      <button class="pal-btn" onclick="addEl('SliderV')">│● Slider V</button>
-      <button class="pal-btn" onclick="addEl('ProgressBar')">◔ Progress</button>
-      <button class="pal-btn" onclick="addEl('ListView')">☰ ListView</button>
-      <button class="pal-btn" onclick="addEl('WebView')">🌐 WebView</button>
-      <button class="pal-btn" onclick="addEl('VideoView')">▶ VideoView</button>
-      <button class="pal-btn" onclick="addEl('CalendarView')">▦ Calendar</button>
+      <button class="pal-btn" draggable="true" data-type="TextView" onclick="addEl('TextView')">T TextView</button>
+      <button class="pal-btn" draggable="true" data-type="EditText" onclick="addEl('EditText')">✎ EditText</button>
+      <button class="pal-btn" draggable="true" data-type="Button" onclick="addEl('Button')">▭ Button</button>
+      <button class="pal-btn" draggable="true" data-type="ImageView" onclick="addEl('ImageView')">🖼 ImageView</button>
+      <button class="pal-btn" draggable="true" data-type="CircleView" onclick="addEl('CircleView')">◯ CircleView</button>
+      <button class="pal-btn" draggable="true" data-type="Spinner" onclick="addEl('Spinner')">▾ Spinner</button>
+      <button class="pal-btn" draggable="true" data-type="CheckBox" onclick="addEl('CheckBox')">☑ CheckBox</button>
+      <button class="pal-btn" draggable="true" data-type="RadioButton" onclick="addEl('RadioButton')">◉ RadioBtn</button>
+      <button class="pal-btn" draggable="true" data-type="Switch" onclick="addEl('Switch')">⏻ Switch</button>
+      <button class="pal-btn" draggable="true" data-type="SliderH" onclick="addEl('SliderH')">─● Slider H</button>
+      <button class="pal-btn" draggable="true" data-type="SliderV" onclick="addEl('SliderV')">│● Slider V</button>
+      <button class="pal-btn" draggable="true" data-type="ProgressBar" onclick="addEl('ProgressBar')">◔ Progress</button>
+      <button class="pal-btn" draggable="true" data-type="ListView" onclick="addEl('ListView')">☰ ListView</button>
+      <button class="pal-btn" draggable="true" data-type="WebView" onclick="addEl('WebView')">🌐 WebView</button>
+      <button class="pal-btn" draggable="true" data-type="VideoView" onclick="addEl('VideoView')">▶ VideoView</button>
+      <button class="pal-btn" draggable="true" data-type="CalendarView" onclick="addEl('CalendarView')">▦ Calendar</button>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:3px;margin-top:4px;">
@@ -140,10 +173,14 @@
         <button class="btn" id="t-xml" onclick="setMode('xml')">XML</button>
         <button class="btn" id="t-kt" onclick="setMode('kt')">MainActivity.kt</button>
       </div>
-      <span style="font-size:10px;color:#9ca3af;" id="dirty-badge">Puente ↔ index.html</span>
+      <span style="font-size:10px;color:#9ca3af;" id="dirty-badge">Ref: assets.html · evento.html</span>
     </div>
 
     <div class="stage" id="v-design">
+      <div class="dnd-bar">
+        <div class="drop-zone" id="drop-load">⬇ Soltá aquí para cargar widget</div>
+        <div class="drop-zone" id="drop-info">🗑 Arrastrá un widget para borrar</div>
+      </div>
       <div class="phone">
         <div class="screen" id="sim-screen">
           <div class="topbar" id="sim-topbar"><span id="sim-title">DNPlus TV</span></div>
@@ -154,8 +191,14 @@
 
     <textarea id="v-xml" class="hidden"></textarea>
     <textarea id="v-kt" class="hidden"></textarea>
-    <div class="log" id="logcat">[OK] Editor cargado desde puente.</div>
+    <div class="log" id="logcat">[OK] Editor listo · Referencias: assets.html / evento.html</div>
   </main>
+</div>
+
+<!-- PAPELERA ROJA FLOTANTE -->
+<div class="trash-float hidden" id="trash-float">
+  <span>🗑</span>
+  <span>Soltá aquí para borrar</span>
 </div>
 
 <!-- INSPECTOR FLOTANTE POR PROYECTO -->
@@ -174,7 +217,7 @@
   <div class="chip-row">
     <button class="chip active" id="chip-basic" onclick="setInspTab('basic')">Basic</button>
     <button class="chip" id="chip-recent" onclick="setInspTab('recent')">Recent</button>
-    <button class="chip" id="chip-event" onclick="setInspTab('event')">Event</button>
+    <button class="chip" id="chip-event" onclick="openEventoPage()">Event → evento.html</button>
   </div>
   <div class="slider-strip" id="prop-slider">
     <button class="tile" onclick="cycleType()"><span>⇄</span><span>Convert</span></button>
@@ -267,9 +310,11 @@ const PROJECTS_KEY = 'dnplus_sketchware_projects_v2';
 const PUENTE_KEY = 'dnplus_puente_activo';
 const HOME_URL = 'https://dnplustv.github.io/';
 const WORKFLOWS_URL = 'https://github.com/DNPlusTV/Android-studio-/actions';
+const ASSETS_PAGE = './assets.html';
+const EVENTO_PAGE = './evento.html';
 
 let projects = [];
-let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [], assets: [], pro: null };
+let state = { id: null, appName: 'DNPlus TV', packageName: 'com.dnplustv', primaryColor: '#1d4ed8', showHeader: false, isRunning: false, selectedId: null, elements: [], assets: [], events: {}, pro: null };
 let pro = { borde: { color: '#393b40', radio: 20 }, assets: [], libs: [], sha1: '', customXml: null, customKt: null };
 let padOn = false;
 let counter = 1;
@@ -279,13 +324,40 @@ let showIdLabel = false;
 let isDirty = false;
 let dimTarget = 'width';
 let debugApkBlob = null;
+let draggingElementId = null;
 
 function log(m) { const el = document.getElementById('logcat'); el.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`; el.scrollTop = el.scrollHeight; }
 
 function markDirty() {
   isDirty = true;
-  document.getElementById('dirty-badge').textContent = 'Cambios sin guardar •';
-  document.getElementById('dirty-badge').style.color = '#fbbf24';
+  const b = document.getElementById('dirty-badge');
+  b.textContent = 'Cambios sin guardar •';
+  b.style.color = '#fbbf24';
+}
+
+function showTrashFloat(show) {
+  const tf = document.getElementById('trash-float');
+  tf.classList.toggle('hidden', !show);
+  if (!show) tf.classList.remove('active');
+}
+
+function isOverTrash(clientX, clientY) {
+  const tf = document.getElementById('trash-float');
+  if (tf.classList.contains('hidden')) return false;
+  const r = tf.getBoundingClientRect();
+  const hit = clientX >= r.left - 14 && clientX <= r.right + 14 && clientY >= r.top - 14 && clientY <= r.bottom + 14;
+  tf.classList.toggle('active', hit);
+  return hit;
+}
+
+function removeElementById(id) {
+  if (!id) return;
+  state.elements = state.elements.filter(x => x.id !== id);
+  if (state.selectedId === id) state.selectedId = state.elements[0]?.id || null;
+  if (!state.selectedId) inspectorOpen = false;
+  markDirty();
+  render();
+  log('Borrado por arrastre: ' + id);
 }
 
 function loadFromBridge() {
@@ -308,11 +380,27 @@ function saveToBridge(notify = false) {
   const idx = projects.findIndex(p => p.id === state.id);
   const copy = { ...state, assets: pro.assets, pro, isRunning: false, selectedId: null };
   if (idx >= 0) projects[idx] = copy; else projects.unshift(copy);
-  try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
+  try {
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+    localStorage.setItem(PUENTE_KEY, JSON.stringify({ projectId: state.id, updatedAt: Date.now() }));
+  } catch (_) {}
   isDirty = false;
-  document.getElementById('dirty-badge').textContent = 'Puente ↔ index.html';
-  document.getElementById('dirty-badge').style.color = '#9ca3af';
+  const b = document.getElementById('dirty-badge');
+  b.textContent = 'Ref: assets.html · evento.html';
+  b.style.color = '#9ca3af';
   if (notify) log('Guardado en puente (' + state.appName + ')');
+}
+
+function openAssetsPage() {
+  saveToBridge(false);
+  const q = state.id ? `?project=${encodeURIComponent(state.id)}` : '';
+  location.href = `${ASSETS_PAGE}${q}`;
+}
+
+function openEventoPage() {
+  saveToBridge(false);
+  const q = state.id ? `?project=${encodeURIComponent(state.id)}&target=${encodeURIComponent(state.selectedId || '')}` : '';
+  location.href = `${EVENTO_PAGE}${q}`;
 }
 
 function askExit() {
@@ -369,6 +457,7 @@ async function buildDebugApkBlob() {
   z.file('AndroidManifest.xml', `<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${pkg}"><application android:label="${state.appName || 'DNPlus TV'}" android:debuggable="true"/></manifest>`);
   z.file('res/layout/activity_main.xml', pro.customXml || buildXml());
   z.file('src/MainActivity.kt', pro.customKt || buildKt());
+  z.file('events/evento.json', JSON.stringify(state.events || {}, null, 2));
   z.file('META-INF/DNPLUS_DEBUG.SF', `Created-By: DNPlus Builder\nProject: ${state.appName}\nPackage: ${pkg}\nSHA1: ${pro.sha1 || 'debug'}\n`);
   for (const a of pro.assets) z.file(`assets/${a.name}`, a.text || '');
   return await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.android.package-archive' });
@@ -419,7 +508,7 @@ function getSel() { return state.elements.find(x => x.id === state.selectedId); 
 function clearAll() { state.elements = []; state.selectedId = null; inspectorOpen = false; markDirty(); render(); }
 function selectById(id) { state.selectedId = id; inspectorOpen = true; render(); }
 function closeInspector() { inspectorOpen = false; document.getElementById('float-inspector').classList.add('hidden'); }
-function setInspTab(t) { ['basic','recent','event'].forEach(k => document.getElementById('chip-'+k).classList.toggle('active', k === t)); if (t === 'event') openJava(); }
+function setInspTab(t) { ['basic','recent'].forEach(k => document.getElementById('chip-'+k).classList.toggle('active', k === t)); }
 function toggleMoreFields() {
   showMoreFields = !showMoreFields;
   document.getElementById('float-fields').classList.toggle('hidden', !showMoreFields);
@@ -476,6 +565,64 @@ function downloadJson() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (state.appName || 'proyecto') + '.json'; a.click();
 }
 
+function bindElementDrag(d, elId) {
+  d.addEventListener('dragstart', e => {
+    draggingElementId = elId;
+    e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'element', id: elId }));
+    showTrashFloat(true);
+  });
+  d.addEventListener('dragend', () => {
+    draggingElementId = null;
+    showTrashFloat(false);
+  });
+
+  let startX = 0, startY = 0, activeDrag = false, moved = false;
+
+  d.addEventListener('pointerdown', e => {
+    if (state.isRunning || e.button === 2) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    activeDrag = true;
+    moved = false;
+    draggingElementId = elId;
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!activeDrag) return;
+    const dx = Math.abs(e.clientX - startX);
+    const dy = Math.abs(e.clientY - startY);
+    if (!moved && (dx > 10 || dy > 10)) {
+      moved = true;
+      showTrashFloat(true);
+    }
+    if (moved) {
+      d.style.opacity = '0.55';
+      isOverTrash(e.clientX, e.clientY);
+    }
+  });
+
+  window.addEventListener('pointerup', e => {
+    if (!activeDrag) return;
+    const droppedOnTrash = moved ? isOverTrash(e.clientX, e.clientY) : false;
+    const idToDelete = draggingElementId;
+    activeDrag = false;
+    draggingElementId = null;
+    d.style.opacity = '';
+    showTrashFloat(false);
+    if (droppedOnTrash && idToDelete) {
+      removeElementById(idToDelete);
+    } else if (!moved) {
+      if (state.isRunning && d.dataset.type === 'Button') {
+        alert('Toast: ' + (d.dataset.text || ''));
+        return;
+      }
+      state.selectedId = elId;
+      inspectorOpen = true;
+      render();
+    }
+  });
+}
+
 function render(updateInputs = true) {
   document.getElementById('hdr-name').textContent = state.appName;
   document.getElementById('sim-title').textContent = state.appName;
@@ -492,6 +639,9 @@ function render(updateInputs = true) {
   state.elements.forEach(el => {
     const full = el.heightMode === 'match_parent';
     const d = document.createElement('div');
+    d.draggable = !state.isRunning;
+    d.dataset.type = el.type;
+    d.dataset.text = el.text || '';
     d.className = 'el-item' + (el.widthMode === 'wrap_content' ? ' el-wrap' : '') + (full ? ' el-full' : '') + (!state.isRunning && el.id === state.selectedId ? ' el-selected' : '');
     if (el.widthMode === 'custom' && el.customWidth) d.style.width = el.customWidth.replace('dp', 'px');
     if (el.heightMode === 'custom' && el.customHeight) { d.style.height = el.customHeight.replace('dp', 'px'); d.classList.remove('el-full'); }
@@ -499,13 +649,10 @@ function render(updateInputs = true) {
     d.style.opacity = el.alpha ?? 1;
     d.style.transform = `translate(${el.tx || 0}px, ${el.ty || 0}px) rotate(${el.rotate || 0}deg)`;
     if (el.weight) d.style.flex = String(el.weight);
-    d.onclick = () => {
-      if (state.isRunning && el.type === 'Button') { alert('Toast: ' + el.text); return; }
-      state.selectedId = el.id;
-      inspectorOpen = true;
-      render();
-    };
-    if (el.type === 'VideoView') d.innerHTML = `<video src="${el.text}" style="width:100%;height:100%;object-fit:cover;background:#000;" controls playsinline></video>`;
+
+    bindElementDrag(d, el.id);
+
+    if (el.type === 'VideoView') d.innerHTML = `<div class="wv-box" style="background:#111827;color:#fff;"><div class="wv-main">▶ VideoView</div><div class="wv-sub">${el.text || 'videoview1'}</div></div>`;
     else if (el.type === 'WebView') {
       const label = showIdLabel ? el.id : 'WebView';
       const extraStyle = el.bgResource === 'rounded' ? 'border-radius:16px;' : (el.bgResource === 'outline' ? 'border:2px solid #fff;' : '');
@@ -527,7 +674,7 @@ function render(updateInputs = true) {
     const fSel = document.getElementById('float-select');
     fSel.innerHTML = state.elements.map(e => `<option value="${e.id}" ${e.id === sel.id ? 'selected' : ''}>${e.id}</option>`).join('');
     document.getElementById('layer-list').innerHTML = state.elements.map(e =>
-      `<button class="btn" style="padding:3px 7px;" onclick="selectById('${e.id}')">${e.id}</button><button class="btn btn-red" style="padding:3px 6px;" onclick="state.elements=state.elements.filter(x=>x.id!=='${e.id}');markDirty();render();">×</button>`
+      `<button class="btn" style="padding:3px 7px;" onclick="selectById('${e.id}')">${e.id}</button><button class="btn btn-red" style="padding:3px 6px;" onclick="removeElementById('${e.id}')">×</button>`
     ).join('');
     if (updateInputs) {
       document.getElementById('p-id').value = sel.id;
@@ -540,6 +687,54 @@ function render(updateInputs = true) {
   }
   document.getElementById('v-xml').value = pro.customXml || buildXml();
   document.getElementById('v-kt').value = pro.customKt || buildKt();
+}
+
+function setupDragAndDrop() {
+  document.querySelectorAll('.pal-btn[data-type]').forEach(btn => {
+    btn.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'palette', type: btn.dataset.type }));
+    });
+  });
+
+  const canvas = document.getElementById('sim-canvas');
+  const dropLoad = document.getElementById('drop-load');
+  const trashFloat = document.getElementById('trash-float');
+
+  canvas.addEventListener('dragover', e => { e.preventDefault(); canvas.classList.add('drag-over'); });
+  canvas.addEventListener('dragleave', () => canvas.classList.remove('drag-over'));
+  canvas.addEventListener('drop', e => {
+    e.preventDefault(); canvas.classList.remove('drag-over');
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+      if (data.kind === 'palette' && data.type) addEl(data.type);
+      if (data.kind === 'element' && data.id) { selectById(data.id); log('Cargado: ' + data.id); }
+    } catch (_) {}
+  });
+
+  dropLoad.addEventListener('dragover', e => { e.preventDefault(); dropLoad.classList.add('over-load'); });
+  dropLoad.addEventListener('dragleave', () => dropLoad.classList.remove('over-load'));
+  dropLoad.addEventListener('drop', e => {
+    e.preventDefault(); dropLoad.classList.remove('over-load');
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+      if (data.kind === 'palette' && data.type) addEl(data.type);
+      if (data.kind === 'element' && data.id) { selectById(data.id); log('Widget cargado en inspector: ' + data.id); }
+    } catch (_) {}
+  });
+
+  trashFloat.addEventListener('dragover', e => { e.preventDefault(); trashFloat.classList.add('active'); });
+  trashFloat.addEventListener('dragleave', () => trashFloat.classList.remove('active'));
+  trashFloat.addEventListener('drop', e => {
+    e.preventDefault();
+    let id = draggingElementId;
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+      if (data.kind === 'element' && data.id) id = data.id;
+    } catch (_) {}
+    draggingElementId = null;
+    showTrashFloat(false);
+    if (id) removeElementById(id);
+  });
 }
 
 function openPro(t, h) { document.getElementById('pro-title').textContent = t; document.getElementById('pro-body').innerHTML = h; document.getElementById('pro-bg').classList.remove('hidden'); }
@@ -555,25 +750,6 @@ function openIconLib() {
   `);
 }
 async function genSha1() { const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(state.packageName || 'dnplus')); pro.sha1 = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(':'); document.getElementById('sha1-v').value = pro.sha1; markDirty(); }
-
-function openAssets() {
-  const list = pro.assets.length
-    ? pro.assets.map((a, i) => `<div style="display:flex;align-items:center;justify-content:space-between;background:#1e1f22;padding:6px 8px;border-radius:6px;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</span><button class="btn btn-red" style="padding:3px 7px;" onclick="removeAsset(${i})">×</button></div>`).join('')
-    : '<div style="color:#9ca3af;">Sin assets</div>';
-  openPro('Assets', `<input type="file" multiple onchange="addAssets(event)"><div style="display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;">${list}</div><div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-green" style="flex:1;" onclick="saveAssets()">💾 Guardar en proyecto</button><button class="btn" onclick="closePro()">Cerrar</button></div>`);
-}
-async function addAssets(e) {
-  for (const f of [...e.target.files]) {
-    const text = await f.text();
-    const idx = pro.assets.findIndex(a => a.name === f.name);
-    if (idx >= 0) pro.assets[idx] = { name: f.name, text }; else pro.assets.push({ name: f.name, text });
-  }
-  e.target.value = ''; markDirty(); openAssets();
-}
-function removeAsset(i) { pro.assets.splice(i, 1); markDirty(); openAssets(); }
-function saveAssets() { state.assets = JSON.parse(JSON.stringify(pro.assets)); saveToBridge(true); closePro(); }
-
-function openJava() { openPro('Java Op', `<textarea id="j_in" style="height:90px;border-radius:6px;"></textarea><button class="btn btn-blue" onclick="pro.customKt=buildKt()+'\\n/* '+j_in.value+' */';document.getElementById('v-kt').value=pro.customKt;markDirty();closePro();">Inyectar</button>`); }
 
 async function ensureZip() {
   if (window.JSZip) return true;
@@ -597,12 +773,14 @@ async function exportApkZip() {
   z.file('app/build.gradle', `plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }\nandroid { namespace '${pkg}'; compileSdk 34; defaultConfig { applicationId "${pkg}"; minSdk 24; targetSdk 34; versionCode 1; versionName "1.0" } }\ndependencies {\n${pro.libs.map(d => `  implementation '${d}'`).join('\n')}\n}\n`);
   z.file('app/src/main/res/layout/activity_main.xml', pro.customXml || buildXml());
   z.file(`app/src/main/java/${pkg.replace(/\./g, '/')}/MainActivity.kt`, pro.customKt || buildKt());
+  z.file('app/src/main/assets/evento.json', JSON.stringify(state.events || {}, null, 2));
   for (const a of pro.assets) z.file(`app/src/main/assets/${a.name}`, a.text || '');
   const b = await z.generateAsync({ type: 'blob' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${state.appName}-build-apk.zip`; a.click();
   log('APK ZIP exportado');
 }
 
+setupDragAndDrop();
 loadFromBridge();
 </script>
 </body>
